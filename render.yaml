@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: math-quest-grade7-full
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: MATHQUEST_DB
+        value: /tmp/mathquest.db
+      - key: MATHQUEST_TRUST_PROXY
+        value: "1"

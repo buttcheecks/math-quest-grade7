@@ -12,6 +12,16 @@ The `src/free/` app is a standalone PWA that stores progress in each player's br
 
 Progress stays in that browser's local storage. It is not shared with the full server edition or other devices. Clearing browser storage removes it; players can export a local backup from the app.
 
+## Free full-app preview (temporary server data)
+
+`render.yaml` provides a one-click blueprint for the full app on Render's free web-service tier. It keeps practice progress (stars, level unlocks, and points) in browser local storage; the app does not send that practice progress to the server. Accounts, friend connections, and live matches still require the server.
+
+1. A repository owner imports this public repository in Render and deploys the `render.yaml` Blueprint.
+2. Render builds the included Dockerfile and assigns an HTTPS `onrender.com` URL.
+3. Open that URL, register invented test accounts, and test sign-in and live matches.
+
+**Important limits:** Render's free service sleeps after 15 idle minutes, may take about a minute to wake, and loses its local files/database on sleep, restart, or redeploy. This means server accounts and social data can disappear, even though browser-local practice progress remains. Free hosting is not suitable for real student accounts or dependable multiplayer. Do not enter real names or sensitive information.
+
 ## Recommended first host: Railway
 
 Railway is a practical first host for this app because it can build the included Dockerfile, provide a public HTTPS domain, and mount persistent storage for SQLite. The app also uses WebSockets for multiplayer. Keep it as **one service/replica**: SQLite and its volume are not configured for multiple app instances.

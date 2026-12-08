@@ -1,22 +1,26 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
+  LEVEL_SEQUENCE,
+  nextLevel,
+  starsFor,
   TOPIC_LABELS,
-  type AnswerResponse,
   type AnsweredQuestion,
   type AttemptView,
   type FinishResult,
   type PublicQuestion,
-  type StartAttemptResponse,
+  getLevel,
+  worldOfLevel,
 } from '../../shared/game';
-import { api, errorMessage } from '../api';
+import { buildLevelQuestions, createSeed } from '../../server/game/questions';
+import { answersMatch } from '../../server/game/answers';
 import { useAuth } from '../auth-context';
 import { isolateMath } from '../bidi';
-import { XpBar } from '../components/XpBar';
 import { Alert, BackLink, Button, Card, Spinner } from '../components/ui';
 import { Icon } from '../icons';
 import { navigate } from '../router';
 import { playGameSound } from '../sounds';
 import { gameCopy, mathCopy, useLanguage } from '../i18n';
+import { readLocalProgress, recordLocalResult } from '../local-progress';
 
 const DIFFICULTY_LABELS = { easy: 'مبتدئ', medium: 'متوسط', hard: 'صعب' } as const;
 
@@ -176,7 +180,6 @@ function ResultCard({
   onMap: () => void;
   onNext: () => void;
 }) {
-  const { user } = useAuth();
   const { text, language } = useLanguage();
   const accuracy = Math.round(result.accuracy * 100);
   const title = result.stars === 3 ? text('إتقان كامل', 'Excellent work!') : result.stars === 2 ? text('أداء قوي', 'Strong effort') : result.stars === 1 ? text('لقد عبرت', 'Level passed') : text('حاول مرة أخرى', 'Try again');
@@ -215,11 +218,11 @@ function ResultCard({
           <div className="result-notes">
             {result.firstClear ? (
               <span className="result-note">
-                <Icon name="check" size={15} /> {text('أول إكمال لهذا المستوى', 'First completion of this level')}
+                <Icon name="check" size={15} /> {text('أول إكمال لهذا المستوى على هذا الجهاز', 'First clear on this device')}
               </span>
             ) : (
               <span className="result-note muted-note">
-                <Icon name="refresh" size={15} /> {text('لعب سابق محفوظ', 'Previous result saved')}
+                <Icon name="refresh" size={15} /> {text('النتيجة محفوظة على هذا الجهاز', 'Result saved on this device')}
               </span>
             )}
             {result.capstoneBonus ? (
@@ -233,12 +236,6 @@ function ResultCard({
               </span>
             ) : null}
           </div>
-
-          {user ? (
-            <div className="result-xp">
-              <XpBar user={user} />
-            </div>
-          ) : null}
 
           <div className="result-actions">
             {result.unlockedNextLevelId ? (
@@ -260,9 +257,10 @@ function ResultCard({
 }
 
 export function PlayScreen({ levelId }: { levelId: string }) {
-  const { updateUser, settings } = useAuth();
+  const { user, settings } = useAuth();
   const { text, language } = useLanguage();
   const [attempt, setAttempt] = useState<AttemptView | null>(null);
+  const [solutions, setSolutions] = useState<ReturnType<typeof buildLevelQuestions>>([]);
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState('');
   const [feedback, setFeedback] = useState<AnsweredQuestion | null>(null);
@@ -284,22 +282,38 @@ export function PlayScreen({ levelId }: { levelId: string }) {
     setScore(0);
     setAnsweredCount(0);
     try {
-      const data = await api<StartAttemptResponse>(`/api/game/levels/${encodeURIComponent(levelId)}/attempts`, {
-        method: 'POST',
+      const level = getLevel(levelId);
+      if (!level) throw new Error('Unknown level');
+      const world = worldOfLevel(level);
+      const generated = buildLevelQuestions(level, createSeed());
+      setSolutions(generated);
+      const questions: PublicQuestion[] = generated.map(({ answer: _answer, explanation: _explanation, ...question }) => question);
+      setAttempt({
+        id: `local-${Date.now()}`,
+        level: {
+          id: level.id,
+          name: level.name,
+          worldId: world.id,
+          worldName: world.name,
+          worldNumeral: world.numeral,
+          accent: world.accent,
+          capstone: level.capstone,
+          questionCount: level.questionCount,
+        },
+        status: 'active',
+        questions,
+        answered: [],
+        score: 0,
+        correctCount: 0,
+        startedAt: new Date().toISOString(),
       });
-      setAttempt(data.attempt);
-      setScore(data.attempt.score);
-      setAnsweredCount(data.attempt.answered.length);
-      setIndex(data.attempt.answered.length);
-      const last = data.attempt.answered.at(-1);
-      if (last) setFeedback(last);
-    } catch (caught) {
-      setError(errorMessage(caught));
+    } catch {
+      setError(text('تعذّر تجهيز المستوى.', 'Could not prepare this level.'));
       setAttempt(null);
     } finally {
       setLoading(false);
     }
-  }, [levelId]);
+  }, [levelId, text]);
 
   useEffect(() => {
     void begin();
@@ -316,36 +330,69 @@ export function PlayScreen({ levelId }: { levelId: string }) {
     }
     setError('');
     setSubmitting(true);
-    try {
-      const data = await api<AnswerResponse>(`/api/game/attempts/${attempt.id}/answers`, {
-        method: 'POST',
-        body: { questionKey: question.key, answer: value },
-      });
-      setFeedback(data.result);
-      playGameSound(data.result.correct ? 'correct' : 'incorrect', settings?.soundEnabled ?? false);
-      setScore(data.score);
-      setAnsweredCount(data.answeredCount);
-    } catch (caught) {
-      setError(errorMessage(caught));
-    } finally {
+    const solution = solutions[index];
+    if (!solution) {
       setSubmitting(false);
+      return;
     }
+    const correct = answersMatch(solution.answer, value);
+    const outcome: AnsweredQuestion = {
+      key: question.key,
+      answer: value,
+      correct,
+      correctAnswer: solution.answer,
+      explanation: solution.explanation,
+      pointsEarned: correct ? solution.points : 0,
+    };
+    setFeedback(outcome);
+    playGameSound(correct ? 'correct' : 'incorrect', settings?.soundEnabled ?? false);
+    setScore((current) => current + outcome.pointsEarned);
+    setAnsweredCount((current) => current + 1);
+    setAttempt((current) => current ? {
+      ...current,
+      answered: [...current.answered, outcome],
+      score: current.score + outcome.pointsEarned,
+      correctCount: current.correctCount + (correct ? 1 : 0),
+    } : current);
+    setSubmitting(false);
   }
 
-  async function finish() {
-    if (!attempt || finishing) return;
+  function finish() {
+    if (!attempt || finishing || !user) return;
     setError('');
     setFinishing(true);
-    try {
-      const data = await api<FinishResult>(`/api/game/attempts/${attempt.id}/finish`, { method: 'POST' });
-      setResult(data);
-      updateUser(data.user);
-      playGameSound('levelComplete', settings?.soundEnabled ?? false);
-    } catch (caught) {
-      setError(errorMessage(caught));
-    } finally {
-      setFinishing(false);
-    }
+    const total = attempt.questions.length;
+    const correct = attempt.answered.filter((item) => item.correct).length;
+    const stars = starsFor(correct, total);
+    const oldBest = readLocalProgress().levels[attempt.level.id]?.bestScore ?? 0;
+    const previous = recordLocalResult(attempt.level.id, correct, total, score);
+    const sequenceIndex = LEVEL_SEQUENCE.findIndex((item) => item.id === attempt.level.id);
+    const next = nextLevel(attempt.level.id);
+    setResult({
+      attemptId: attempt.id,
+      levelId: attempt.level.id,
+      levelName: attempt.level.name,
+      worldId: attempt.level.worldId,
+      worldName: attempt.level.worldName,
+      capstone: attempt.level.capstone,
+      total,
+      correct,
+      accuracy: total ? correct / total : 0,
+      stars,
+      score,
+      bestScore: previous.bestScore,
+      previousBest: oldBest,
+      isNewBest: correct > oldBest,
+      pointsAwarded: score,
+      xpAwarded: 0,
+      firstClear: previous.attempts === 1,
+      capstoneBonus: false,
+      unlockedNextLevelId: stars > 0 && sequenceIndex >= 0 ? next?.id ?? null : null,
+      unlockedNextWorldId: null,
+      user,
+    });
+    playGameSound('levelComplete', settings?.soundEnabled ?? false);
+    setFinishing(false);
   }
 
   function next() {

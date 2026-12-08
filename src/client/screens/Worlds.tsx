@@ -6,7 +6,7 @@ import {
   type WorldsResponse,
   type WorldView,
 } from '../../shared/game';
-import { api, errorMessage } from '../api';
+import { buildLocalWorldsResponse } from '../local-progress';
 import { Button, Card, PageHeader, Spinner, Stat } from '../components/ui';
 import { Icon } from '../icons';
 import { navigate } from '../router';
@@ -116,20 +116,15 @@ export function WorldsScreen() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    let alive = true;
-    async function load() {
-      try {
-        const data = await api<WorldsResponse>('/api/game/worlds');
-        if (alive) setWorlds(data);
-      } catch (caught) {
-        if (alive) setError(errorMessage(caught));
-      } finally {
-        if (alive) setLoading(false);
-      }
+    function load() {
+      setWorlds(buildLocalWorldsResponse());
+      setError('');
+      setLoading(false);
     }
-    void load();
+    load();
+    window.addEventListener('math-quest-local-progress', load);
     return () => {
-      alive = false;
+      window.removeEventListener('math-quest-local-progress', load);
     };
   }, []);
 
@@ -142,7 +137,7 @@ export function WorldsScreen() {
       <PageHeader
         eyebrow={text('خريطة المغامرة', 'Learning map')}
         title={text('عوالم ماث كويست', 'Math Quest Worlds')}
-        description={text('تسع وحدات متتابعة. أجب عن أسئلة كل مستوى لتجمع النجوم وتفتح المستوى التالي.', 'Explore nine learning units. Answer each level’s questions to earn stars and unlock the next level.')}
+        description={text('تسع وحدات متتابعة. أجب عن أسئلة كل مستوى لتجمع النجوم وتفتح المستوى التالي. يُحفظ تقدمك على هذا الجهاز فقط.', 'Explore nine learning units. Answer each level’s questions to earn stars and unlock the next level. Your progress is saved only on this device.')}
         actions={
           currentLevel ? (
             <Button icon="book" onClick={() => navigate(`/play/${currentLevel.id}`)}>

@@ -2,7 +2,7 @@
 
 Arabic-first Grade 7 mathematics practice with an installable web app (PWA).
 
-The free GitHub Pages build is a solo-practice edition: progress is stored locally in each browser. Shared accounts, cloud-synced progress, friends, leaderboards, and multiplayer require the separate hosted backend described below.
+The full app's practice progress (stars, unlocked levels, and points) is saved locally in each browser. Accounts, friends, and live matches still use the hosted backend; practice scores do not sync to accounts or shared leaderboards.
 
 ## Run locally
 
@@ -21,6 +21,8 @@ Open `http://localhost:3000`. Data is stored in `data/mathquest.db`.
 See [`DEPLOYMENT.md`](DEPLOYMENT.md) for Docker/Railway deployment, HTTPS, persistent storage, and student-privacy precautions. A public installable PWA needs a public HTTPS domain and an always-on server.
 
 The free static edition is built into `docs/` for GitHub Pages, with no paid hosting or database.
+
+For a free full-app preview, `render.yaml` describes a Render web service. Free instances sleep after 15 minutes idle and their server files/database are erased when they sleep, restart, or redeploy. Browser-local practice progress survives those events, but accounts, friends, and other server data may not. This is a hobby preview, not reliable hosting for real student accounts.
 
 ## Checks
 
