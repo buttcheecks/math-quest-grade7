@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LEVEL_SEQUENCE, WORLDS, starsFor, type WorldsResponse } from '../src/shared/game';
 import { answersMatch, normalizeAnswer } from '../src/server/game/answers';
-import { buildLevelQuestions } from '../src/server/game/questions';
+import { buildLevelQuestions, TEMPLATES } from '../src/server/game/questions';
+import { createRng } from '../src/server/game/random';
 import { startServer, type RunningServer } from '../src/server/app';
 import { resetAllRateLimits } from '../src/server/security';
 
@@ -136,6 +137,19 @@ describe('Answer normalization and star rules', () => {
           expect(question.options).toBeNull();
           expect(answersMatch(question.answer, question.answer)).toBe(true);
         }
+      }
+    }
+  });
+
+  test('the missing-vertex rectangle question always describes a non-degenerate rectangle', () => {
+    const template = TEMPLATES.coordinates.find((question) => question.id === 'coord-rectangle-missing-point');
+    expect(template).toBeDefined();
+    for (const difficulty of ['easy', 'medium', 'hard'] as const) {
+      for (let seed = 1; seed <= 100; seed += 1) {
+        const question = template!.build(createRng(seed), difficulty);
+        const match = /\(2،\s*(\d+)\)\. ما الإحداثي/.exec(question.prompt);
+        expect(match).not.toBeNull();
+        expect(Number(match?.[1])).not.toBe(1);
       }
     }
   });

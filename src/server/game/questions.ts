@@ -1307,7 +1307,8 @@ const coordinateTemplates: Template[] = [
     topic: 'coordinates',
     build(rng, difficulty) {
       const x = rng.int(1, tier(difficulty) === 0 ? 8 : 16);
-      const y = rng.int(1, tier(difficulty) === 0 ? 8 : 16);
+      // Keep the vertical side non-zero; y = 1 would collapse this rectangle.
+      const y = rng.int(2, tier(difficulty) === 0 ? 8 : 16);
       const width = rng.int(1, 7);
       return inputQ(`رؤوس مستطيل هي (2، 1)، (${2 + width}، 1)، و(2، ${y}). ما الإحداثي السيني للرأس الرابع؟`, 2 + width, `في المستطيل تتساوى الإحداثيات السينية للرأسين على الضلع العمودي؛ الإحداثي المطلوب هو ${2 + width}.`);
     },
