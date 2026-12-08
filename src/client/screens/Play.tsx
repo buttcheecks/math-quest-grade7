@@ -308,12 +308,12 @@ export function PlayScreen({ levelId }: { levelId: string }) {
         startedAt: new Date().toISOString(),
       });
     } catch {
-      setError(text('تعذّر تجهيز المستوى.', 'Could not prepare this level.'));
+      setError(language === 'en' ? 'Could not prepare this level.' : 'تعذّر تجهيز المستوى.');
       setAttempt(null);
     } finally {
       setLoading(false);
     }
-  }, [levelId, text]);
+  }, [levelId, language]);
 
   useEffect(() => {
     void begin();
