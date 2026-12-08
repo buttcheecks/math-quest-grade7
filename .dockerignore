@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+!.env.example
+node_modules
+data
+public
+tests
+coverage
+*.log
+math-quest-source.tar.gz

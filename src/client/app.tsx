@@ -1,0 +1,104 @@
+import { useEffect } from 'react';
+import { useAuth } from './auth-context';
+import { AppShell } from './components/AppShell';
+import { AuthLayout } from './components/AuthLayout';
+import { Logo, Spinner } from './components/ui';
+import { navigate, useLocation } from './router';
+import { ArenaScreen } from './screens/Arena';
+import { FriendsScreen } from './screens/Friends';
+import { HubScreen } from './screens/Hub';
+import { LeaderboardScreen } from './screens/Leaderboard';
+import { LoginScreen } from './screens/Login';
+import { NotFoundScreen } from './screens/NotFound';
+import { PlayScreen } from './screens/Play';
+import { ProfileScreen } from './screens/Profile';
+import { RecoverScreen } from './screens/Recover';
+import { RegisterScreen } from './screens/Register';
+import { SettingsScreen } from './screens/Settings';
+import { WorldsScreen } from './screens/Worlds';
+import { useLanguage } from './i18n';
+
+const PUBLIC_ROUTES = new Set(['/login', '/register', '/recover']);
+
+function Splash({ message = 'جارٍ فتح البوابة…' }: { message?: string }) {
+  const { text } = useLanguage();
+  const englishMessage = message.includes('العودة') ? 'Returning to your account…' : 'Opening Math Quest…';
+  return (
+    <div className="splash">
+      <div className="ambient" aria-hidden="true">
+        <span className="orb orb-a" />
+        <span className="orb orb-b" />
+        <span className="star-field" />
+      </div>
+      <div className="splash-inner">
+        <Logo />
+        <div className="splash-loader">
+          <Spinner size={20} />
+          <span>{text(message === 'جارٍ فتح البوابة…' ? 'جارٍ فتح ماث كويست…' : message, englishMessage)}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function App() {
+  const { status, settings, language } = useAuth();
+  const location = useLocation();
+  const path = location.split('?')[0] ?? '/';
+
+  useEffect(() => {
+    if (status === 'anonymous' && !PUBLIC_ROUTES.has(path)) {
+      navigate('/login', true);
+    } else if (status === 'authenticated' && PUBLIC_ROUTES.has(path)) {
+      navigate('/', true);
+    }
+  }, [status, path]);
+
+  useEffect(() => {
+    document.documentElement.dataset.reducedMotion = settings?.reducedMotion ? 'true' : 'false';
+  }, [settings?.reducedMotion]);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+  }, [language]);
+
+  if (status === 'loading') return <Splash />;
+
+  if (status === 'anonymous') {
+    if (path === '/register') {
+      return (
+        <AuthLayout mode="register">
+          <RegisterScreen />
+        </AuthLayout>
+      );
+    }
+    if (path === '/recover') {
+      return (
+        <AuthLayout mode="recover">
+          <RecoverScreen />
+        </AuthLayout>
+      );
+    }
+    return (
+      <AuthLayout mode="login">
+        <LoginScreen />
+      </AuthLayout>
+    );
+  }
+
+  if (PUBLIC_ROUTES.has(path)) return <Splash message="جارٍ العودة إلى رحلتك…" />;
+
+  let screen = <NotFoundScreen />;
+  const playMatch = /^\/play\/([^/]+)$/.exec(path);
+  if (path === '/') screen = <HubScreen />;
+  else if (path === '/adventure') screen = <WorldsScreen />;
+  else if (path === '/arena') screen = <ArenaScreen />;
+  else if (path === '/friends') screen = <FriendsScreen />;
+  else if (path === '/leaderboard') screen = <LeaderboardScreen />;
+  else if (playMatch) screen = <PlayScreen levelId={playMatch[1] ?? ''} />;
+  else if (path === '/profile') screen = <ProfileScreen />;
+  else if (path === '/settings') screen = <SettingsScreen />;
+
+  return <AppShell>{screen}</AppShell>;
+}

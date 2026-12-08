@@ -1,0 +1,69 @@
+import { afterAll, describe, expect, test } from 'bun:test';
+import { rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { openDatabase } from '../src/server/db';
+import { createUser } from '../src/server/repositories/users';
+
+const dbPath = join(tmpdir(), `mathquest-curriculum-v6-${process.pid}-${crypto.randomUUID()}.db`);
+
+afterAll(() => {
+  for (const suffix of ['', '-wal', '-shm']) rmSync(`${dbPath}${suffix}`, { force: true });
+});
+
+describe('curriculum progress reset migration', () => {
+  test('resets saved game progress while preserving account and settings', () => {
+    const oldDb = openDatabase(dbPath);
+    const user = createUser(oldDb, 'CurriculumResetUser', 'not-a-real-password-hash');
+    oldDb.query(
+      `UPDATE users
+       SET points = 120, xp = 140, level = 3, streak = 2, last_practice_date = '2026-12-07',
+           total_answered = 10, total_correct = 8, wins = 2, losses = 1
+       WHERE id = ?`,
+    ).run(user.id);
+    oldDb.query("UPDATE player_settings SET language = 'en' WHERE user_id = ?").run(user.id);
+    oldDb.query(
+      `INSERT INTO level_progress (user_id, level_id, stars, attempts, updated_at)
+       VALUES (?, 'w1-l1', 3, 2, '2026-12-07T00:00:00.000Z')`,
+    ).run(user.id);
+    oldDb.query(
+      `INSERT INTO game_attempts (id, user_id, level_id, seed, questions_json, question_count, started_at)
+       VALUES ('attempt-old', ?, 'w1-l1', 1, '[]', 5, '2026-12-07T00:00:00.000Z')`,
+    ).run(user.id);
+    oldDb.query(
+      `INSERT INTO matches (id, seed, questions_json, question_count, started_at, created_at)
+       VALUES ('match-old', 1, '[]', 5, '2026-12-07T00:00:00.000Z', '2026-12-07T00:00:00.000Z')`,
+    ).run();
+    oldDb.query(
+      `INSERT INTO point_events (id, user_id, amount, reason, created_at)
+       VALUES ('event-old', ?, 120, 'level_complete', '2026-12-07T00:00:00.000Z')`,
+    ).run(user.id);
+    oldDb.exec('PRAGMA user_version = 5;');
+    oldDb.close();
+
+    const upgraded = openDatabase(dbPath);
+    const savedUser = upgraded.query(
+      `SELECT username, points, xp, level, streak, last_practice_date, total_answered, total_correct, wins, losses
+       FROM users WHERE id = ?`,
+    ).get(user.id);
+    expect(savedUser).toEqual({
+      username: 'CurriculumResetUser',
+      points: 0,
+      xp: 0,
+      level: 1,
+      streak: 0,
+      last_practice_date: null,
+      total_answered: 0,
+      total_correct: 0,
+      wins: 0,
+      losses: 0,
+    });
+    expect(upgraded.query('SELECT language FROM player_settings WHERE user_id = ?').get(user.id)).toEqual({ language: 'en' });
+    expect(upgraded.query('SELECT COUNT(*) AS count FROM level_progress').get()).toEqual({ count: 0 });
+    expect(upgraded.query('SELECT COUNT(*) AS count FROM game_attempts').get()).toEqual({ count: 0 });
+    expect(upgraded.query('SELECT COUNT(*) AS count FROM matches').get()).toEqual({ count: 0 });
+    expect(upgraded.query('SELECT COUNT(*) AS count FROM point_events').get()).toEqual({ count: 0 });
+    expect(upgraded.query('PRAGMA user_version').get()).toEqual({ user_version: 6 });
+    upgraded.close();
+  });
+});
