@@ -88,7 +88,7 @@ function QuestionCard({
         </span>
       </div>
 
-      <div className="question-prompt" dir="rtl">
+      <div className="question-prompt" dir={language === 'ar' ? 'rtl' : 'ltr'}>
         {isolateMath(mathCopy(question.prompt, language))}
       </div>
 

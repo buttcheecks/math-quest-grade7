@@ -3156,6 +3156,7 @@ html[dir='rtl'] .profile-banner-aura {
 }
 
 .question-prompt {
+  min-width: 0;
   min-height: 76px;
   padding: 18px 20px;
   border: 1px solid rgba(148, 163, 200, 0.14);
@@ -3167,6 +3168,7 @@ html[dir='rtl'] .profile-banner-aura {
   font-size: clamp(1.28rem, 2.5vw, 1.72rem);
   line-height: 1.75;
   text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .answer-form {
@@ -3252,8 +3254,10 @@ html[dir='rtl'] .profile-banner-aura {
 }
 
 .choice-text {
+  min-width: 0;
   font-size: 1.05rem;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .answer-actions {
