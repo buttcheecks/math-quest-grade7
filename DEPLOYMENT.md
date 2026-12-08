@@ -2,6 +2,16 @@
 
 Math Quest already includes a PWA manifest, install icons, and a service worker. A public HTTPS address is required for people on other devices to visit and install it. The Termux server at `localhost` is only available on the device running it.
 
+## Free GitHub Pages edition (solo practice)
+
+The `src/free/` app is a standalone PWA that stores progress in each player's browser. It does not require a server, database, or paid hosting. It intentionally omits accounts, cross-device sync, friends, leaderboards, and multiplayer. Build output is checked into `docs/`.
+
+1. Build the site with `bun run build:pages`, then commit and push the generated `docs/` directory.
+2. In the repository, open **Settings → Pages**. Under **Build and deployment**, choose **Deploy from a branch**, select branch `main` and folder `/docs`, then save.
+3. GitHub will publish the site at `https://buttcheecks.github.io/math-quest-grade7/`. The PWA can then be installed from the browser menu on supported phones and computers.
+
+Progress stays in that browser's local storage. It is not shared with the full server edition or other devices. Clearing browser storage removes it; players can export a local backup from the app.
+
 ## Recommended first host: Railway
 
 Railway is a practical first host for this app because it can build the included Dockerfile, provide a public HTTPS domain, and mount persistent storage for SQLite. The app also uses WebSockets for multiplayer. Keep it as **one service/replica**: SQLite and its volume are not configured for multiple app instances.

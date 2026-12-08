@@ -1,9 +1,11 @@
 node_modules/
 public/
+pages-dist/
 data/*.db
 data/*.db-shm
 data/*.db-wal
 data/*.sqlite
 .env
 *.log
+math-quest-source.tar.gz
 .DS_Store

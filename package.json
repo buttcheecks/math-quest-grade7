@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "bun run scripts/build.ts && bun --watch src/server/index.ts",
     "build": "bun run scripts/build.ts",
+    "build:pages": "bun run scripts/build-pages.ts",
     "start": "bun run src/server/index.ts",
     "test": "bun test",
     "typecheck": "bunx tsc --noEmit"
