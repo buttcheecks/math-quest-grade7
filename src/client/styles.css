@@ -3085,7 +3085,7 @@ html[dir='rtl'] .profile-banner-aura {
 
 /* ---------- Stage 2: play ---------- */
 .play-page {
-  max-width: 940px;
+  max-width: 880px;
   margin: 0 auto;
 }
 
@@ -3138,9 +3138,9 @@ html[dir='rtl'] .profile-banner-aura {
 
 .play-progress-track {
   flex: 1;
-  height: 8px;
+  height: 6px;
   border-radius: 99px;
-  background: rgba(148, 163, 200, 0.12);
+  background: rgba(160, 174, 210, 0.12);
   overflow: hidden;
 }
 
@@ -3149,7 +3149,7 @@ html[dir='rtl'] .profile-banner-aura {
   border-radius: inherit;
   background: linear-gradient(90deg, var(--gold-deep), var(--gold), var(--gold-bright));
   box-shadow: 0 0 16px rgba(240, 193, 92, 0.35);
-  transition: width 0.35s ease;
+  transition: width 0.4s var(--ease-out);
 }
 
 .play-progress > span {
@@ -3163,7 +3163,18 @@ html[dir='rtl'] .profile-banner-aura {
 }
 
 .question-card {
+  position: relative;
+  overflow: hidden;
   padding: clamp(20px, 3.5vw, 34px);
+  border-color: rgba(160, 174, 210, 0.12);
+  background:
+    radial-gradient(520px 260px at 50% -32%, rgba(119, 97, 220, 0.17), transparent 72%),
+    linear-gradient(145deg, rgba(17, 25, 46, 0.98), rgba(9, 14, 28, 0.97));
+}
+
+.question-card > * {
+  position: relative;
+  z-index: 1;
 }
 
 .question-top {
@@ -3171,39 +3182,50 @@ html[dir='rtl'] .profile-banner-aura {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 18px;
+  gap: 9px 14px;
+  margin-bottom: 20px;
 }
 
 .question-count {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 5px 11px;
+  border: 1px solid rgba(240, 193, 92, 0.2);
+  border-radius: 999px;
+  background: rgba(240, 193, 92, 0.075);
   color: var(--gold);
   font-family: var(--font-display);
   font-size: 0.95rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .question-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 6px;
+  min-width: 0;
 }
 
 .tag {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 8px;
-  border: 1px solid var(--line);
+  min-height: 27px;
+  padding: 4px 9px;
+  border: 1px solid rgba(160, 174, 210, 0.12);
   border-radius: 99px;
   background: rgba(148, 163, 200, 0.05);
   color: var(--muted);
-  font-size: 0.62rem;
+  font-size: 0.68rem;
   white-space: nowrap;
 }
 
 .tag-points {
   color: var(--gold);
   border-color: rgba(240, 193, 92, 0.26);
-  background: rgba(240, 193, 92, 0.07);
+  background: linear-gradient(120deg, rgba(240, 193, 92, 0.12), rgba(240, 193, 92, 0.045));
 }
 
 .tag-capstone {
@@ -3214,35 +3236,40 @@ html[dir='rtl'] .profile-banner-aura {
 
 .question-prompt {
   min-width: 0;
-  min-height: 76px;
-  padding: 18px 20px;
-  border: 1px solid rgba(148, 163, 200, 0.14);
-  border-radius: 16px;
+  min-height: clamp(90px, 14vh, 150px);
+  display: grid;
+  place-items: center;
+  padding: clamp(18px, 3vw, 30px);
+  border: 1px solid rgba(160, 174, 210, 0.11);
+  border-radius: 20px;
   background:
-    radial-gradient(440px 180px at 50% -20%, rgba(141, 124, 248, 0.13), transparent 70%),
-    rgba(7, 11, 22, 0.5);
+    radial-gradient(400px 180px at 50% 0%, rgba(112, 95, 205, 0.16), transparent 75%),
+    linear-gradient(160deg, rgba(8, 13, 27, 0.85), rgba(10, 15, 29, 0.55));
   font-family: var(--font-display);
-  font-size: clamp(1.28rem, 2.5vw, 1.72rem);
-  line-height: 1.75;
+  font-size: clamp(1.35rem, 2.7vw, 1.9rem);
+  line-height: 1.7;
   text-align: center;
   overflow-wrap: anywhere;
+  animation: questionReveal 0.24s var(--ease-out) both;
 }
 
 .answer-form {
-  margin-top: 18px;
+  margin-top: 20px;
 }
 
 .answer-field {
-  max-width: 460px;
+  max-width: 540px;
   margin: 0 auto;
 }
 
 .answer-input {
-  height: 58px;
-  font-size: 1.3rem;
+  min-height: 58px;
+  font-size: 1.25rem;
   text-align: center;
   font-weight: 700;
   letter-spacing: 0.02em;
+  border-color: rgba(160, 174, 210, 0.2);
+  background: linear-gradient(145deg, rgba(6, 10, 21, 0.84), rgba(12, 18, 34, 0.9));
 }
 
 .choice-grid {
@@ -3252,26 +3279,29 @@ html[dir='rtl'] .profile-banner-aura {
 }
 
 .choice-option {
-  display: flex;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
   align-items: center;
-  gap: 10px;
-  min-height: 60px;
-  padding: 12px 15px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: rgba(10, 16, 31, 0.55);
+  gap: 12px;
+  min-height: 64px;
+  padding: 13px 16px;
+  border: 1px solid rgba(160, 174, 210, 0.15);
+  border-radius: 15px;
+  background: linear-gradient(145deg, rgba(17, 25, 45, 0.88), rgba(9, 14, 28, 0.9));
   color: var(--text);
-  text-align: right;
+  text-align: start;
   cursor: pointer;
   transition:
-    border-color 0.16s ease,
-    background 0.16s ease,
-    transform 0.16s ease;
+    border-color 0.18s ease,
+    background 0.18s ease,
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 .choice-option:not(:disabled):hover {
   border-color: rgba(240, 193, 92, 0.35);
   background: rgba(240, 193, 92, 0.06);
+  transform: translateY(-1px);
 }
 
 .choice-option:disabled {
@@ -3281,7 +3311,7 @@ html[dir='rtl'] .profile-banner-aura {
 .choice-option.is-selected {
   border-color: rgba(240, 193, 92, 0.6);
   background: rgba(240, 193, 92, 0.1);
-  box-shadow: 0 0 0 1px rgba(240, 193, 92, 0.15);
+  box-shadow: 0 0 0 1px rgba(240, 193, 92, 0.15), 0 8px 22px rgba(240, 193, 92, 0.08);
 }
 
 .choice-option.is-correct {
@@ -3312,9 +3342,26 @@ html[dir='rtl'] .profile-banner-aura {
 
 .choice-text {
   min-width: 0;
-  font-size: 1.05rem;
+  font-size: clamp(1rem, 1.3vw, 1.12rem);
   font-weight: 700;
+  line-height: 1.5;
   overflow-wrap: anywhere;
+}
+
+.question-feedback {
+  margin-top: 18px;
+  animation: questionReveal 0.24s var(--ease-out) both;
+}
+
+@keyframes questionReveal {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .answer-actions {

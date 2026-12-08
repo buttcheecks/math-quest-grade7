@@ -88,7 +88,13 @@ function QuestionCard({
         </span>
       </div>
 
-      <div className="question-prompt" dir={language === 'ar' ? 'rtl' : 'ltr'}>
+      <div
+        key={`${attempt.id}-${index}`}
+        className="question-prompt"
+        dir={language === 'ar' ? 'rtl' : 'ltr'}
+        aria-live="polite"
+        aria-atomic="true"
+      >
         {isolateMath(mathCopy(question.prompt, language))}
       </div>
 
@@ -142,15 +148,17 @@ function QuestionCard({
         )}
 
         {feedback ? (
-          <Alert tone={feedback.correct ? 'success' : 'error'} title={feedback.correct ? text('إجابة صحيحة!', 'Correct!') : text('إجابة غير صحيحة', 'Not quite')}>
-            {!feedback.correct ? (
-              <p className="feedback-answer">
-                {text('الإجابة الصحيحة:', 'Correct answer:')} <strong dir="auto">{isolateMath(feedback.correctAnswer)}</strong>
-              </p>
-            ) : null}
-            <p className="feedback-explanation">{isolateMath(mathCopy(feedback.explanation, language))}</p>
-            {feedback.correct ? <p className="feedback-points">+{feedback.pointsEarned} {text('نقطة', 'points')}</p> : null}
-          </Alert>
+          <div key={`feedback-${feedback.key}`} className="question-feedback">
+            <Alert tone={feedback.correct ? 'success' : 'error'} title={feedback.correct ? text('إجابة صحيحة!', 'Correct!') : text('إجابة غير صحيحة', 'Not quite')}>
+              {!feedback.correct ? (
+                <p className="feedback-answer">
+                  {text('الإجابة الصحيحة:', 'Correct answer:')} <strong dir="auto">{isolateMath(feedback.correctAnswer)}</strong>
+                </p>
+              ) : null}
+              <p className="feedback-explanation">{isolateMath(mathCopy(feedback.explanation, language))}</p>
+              {feedback.correct ? <p className="feedback-points">+{feedback.pointsEarned} {text('نقطة', 'points')}</p> : null}
+            </Alert>
+          </div>
         ) : null}
 
         <div className="answer-actions">
