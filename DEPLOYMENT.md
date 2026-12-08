@@ -16,7 +16,7 @@ Progress stays in that browser's local storage. It is not shared with the full s
 
 `render.yaml` provides a one-click blueprint for the full app on Render's free web-service tier. It keeps practice progress (stars, level unlocks, and points) in browser local storage; the app does not send that practice progress to the server. Accounts, friend connections, and live matches still require the server.
 
-1. A repository owner imports this public repository in Render and deploys the `render.yaml` Blueprint.
+1. A repository owner opens [Deploy Math Quest on Render](https://render.com/deploy?repo=https://github.com/buttcheecks/math-quest-grade7), signs into their own Render account, and reviews the blueprint.
 2. Render builds the included Dockerfile and assigns an HTTPS `onrender.com` URL.
 3. Open that URL, register invented test accounts, and test sign-in and live matches.
 

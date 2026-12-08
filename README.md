@@ -24,6 +24,8 @@ The free static edition is built into `docs/` for GitHub Pages, with no paid hos
 
 For a free full-app preview, `render.yaml` describes a Render web service. Free instances sleep after 15 minutes idle and their server files/database are erased when they sleep, restart, or redeploy. Browser-local practice progress survives those events, but accounts, friends, and other server data may not. This is a hobby preview, not reliable hosting for real student accounts.
 
+Deploy the full-app preview from the public repository with [Render](https://render.com/deploy?repo=https://github.com/buttcheecks/math-quest-grade7). A Render account owner must review the free-service limits before deploying.
+
 ## Checks
 
 ```sh

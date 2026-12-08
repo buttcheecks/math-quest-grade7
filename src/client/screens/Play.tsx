@@ -364,7 +364,8 @@ export function PlayScreen({ levelId }: { levelId: string }) {
     const total = attempt.questions.length;
     const correct = attempt.answered.filter((item) => item.correct).length;
     const stars = starsFor(correct, total);
-    const oldBest = readLocalProgress().levels[attempt.level.id]?.bestScore ?? 0;
+    const oldProgress = readLocalProgress().levels[attempt.level.id];
+    const oldBest = oldProgress?.bestScore ?? 0;
     const previous = recordLocalResult(attempt.level.id, correct, total, score);
     const sequenceIndex = LEVEL_SEQUENCE.findIndex((item) => item.id === attempt.level.id);
     const next = nextLevel(attempt.level.id);
@@ -385,7 +386,7 @@ export function PlayScreen({ levelId }: { levelId: string }) {
       isNewBest: correct > oldBest,
       pointsAwarded: score,
       xpAwarded: 0,
-      firstClear: previous.attempts === 1,
+      firstClear: !oldProgress?.stars && stars > 0,
       capstoneBonus: false,
       unlockedNextLevelId: stars > 0 && sequenceIndex >= 0 ? next?.id ?? null : null,
       unlockedNextWorldId: null,
