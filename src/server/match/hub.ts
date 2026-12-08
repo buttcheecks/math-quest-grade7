@@ -46,7 +46,6 @@ interface RuntimePlayer {
   questionIndex: number;
   questionStartedAt: number;
   questionDeadline: number;
-  questionTimer: ReturnType<typeof setTimeout> | null;
   answers: AnsweredMatchQuestion[];
   answeredKeys: Set<string>;
   finished: boolean;
@@ -64,6 +63,7 @@ interface RuntimeMatch {
   questionMs: number;
   players: Map<string, RuntimePlayer>;
   timer: ReturnType<typeof setTimeout> | null;
+  questionTimer: ReturnType<typeof setTimeout> | null;
   graceTimers: Map<string, ReturnType<typeof setTimeout>>;
   finished: boolean;
   questionIndex: number;
@@ -180,7 +180,7 @@ export class MatchHub {
       match.pausedAt = Date.now();
       if (match.timer) clearTimeout(match.timer);
       match.timer = null;
-      for (const candidate of match.players.values()) this.clearQuestionTimer(candidate);
+      this.clearQuestionTimer(match);
     }
     this.broadcastProgress(match);
     this.broadcast(match, { type: 'match:opponent-left', matchId: match.id, graceMs: this.graceMs });
@@ -254,7 +254,7 @@ export class MatchHub {
     for (const match of this.matches.values()) {
       match.finished = true;
       if (match.timer) clearTimeout(match.timer);
-      for (const player of match.players.values()) this.clearQuestionTimer(player);
+      this.clearQuestionTimer(match);
       for (const timer of match.graceTimers.values()) clearTimeout(timer);
       abandonMatch(this.db, match.id);
     }
@@ -374,6 +374,7 @@ export class MatchHub {
       questionDeadline: startedAt + this.questionMs,
       matchDeadline: startedAt + this.durationMs,
       pausedAt: null,
+      questionTimer: null,
     };
     for (const [userId, profile, socket] of [
       [userA, profileA, socketA],
@@ -390,7 +391,6 @@ export class MatchHub {
         questionIndex: 0,
         questionStartedAt: startedAt,
         questionDeadline: startedAt + this.questionMs,
-        questionTimer: null,
         answers: [],
         answeredKeys: new Set(),
         finished: false,
@@ -476,8 +476,6 @@ export class MatchHub {
     player.answeredCount = player.answers.length;
     player.score += result.pointsEarned;
     if (correct) player.correctCount += 1;
-    this.clearQuestionTimer(player);
-
     recordMatchAnswer(
       this.db,
       match.id,
@@ -507,17 +505,19 @@ export class MatchHub {
   }
 
   private startQuestionTimer(match: RuntimeMatch): void {
-    for (const player of match.players.values()) this.clearQuestionTimer(player);
+    this.clearQuestionTimer(match);
     if (match.finished) return;
     const delay = Math.max(0, match.questionDeadline - Date.now());
-    const timer = setTimeout(() => this.handleQuestionTimeout(match), delay);
-    for (const player of match.players.values()) player.questionTimer = timer;
+    match.questionTimer = setTimeout(() => {
+      match.questionTimer = null;
+      this.handleQuestionTimeout(match);
+    }, delay);
   }
 
-  private clearQuestionTimer(player: RuntimePlayer): void {
-    if (player.questionTimer) {
-      clearTimeout(player.questionTimer);
-      player.questionTimer = null;
+  private clearQuestionTimer(match: RuntimeMatch): void {
+    if (match.questionTimer) {
+      clearTimeout(match.questionTimer);
+      match.questionTimer = null;
     }
   }
 
@@ -595,7 +595,7 @@ export class MatchHub {
       clearTimeout(match.timer);
       match.timer = null;
     }
-    for (const player of match.players.values()) this.clearQuestionTimer(player);
+    this.clearQuestionTimer(match);
     for (const timer of match.graceTimers.values()) clearTimeout(timer);
     match.graceTimers.clear();
 

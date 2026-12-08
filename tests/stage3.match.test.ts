@@ -113,6 +113,39 @@ describe('multiplayer deadlines, reconnects, and cleanup', () => {
     expect(players.every((player) => player.answered_count === 0 && player.score === 0)).toBe(true);
   });
 
+  test('keeps the shared question timer alive after only one player answers', async () => {
+    const fixture = await createFixture({ questionMs: 220, durationMs: 1_500 });
+    fixtures.push(fixture);
+    fixture.hub.handleMessage(
+      fixture.firstSocket as unknown as ServerWebSocket<WsData>,
+      JSON.stringify({
+        type: 'match:answer',
+        matchId: fixture.match.matchId,
+        questionKey: fixture.match.questions[0]!.key,
+        answer: 'not-the-answer',
+      }),
+    );
+    expect(fixture.firstSocket.messages.some((message) => message.type === 'match:answer')).toBe(true);
+
+    const timeout = await waitForMessage(
+      fixture.firstSocket,
+      (message) => message.type === 'match:question-timeout' && message.nextIndex === 1,
+    );
+    expect(timeout.type).toBe('match:question-timeout');
+    expect(fixture.secondSocket.messages.some(
+      (message) => message.type === 'match:question-timeout' && message.nextIndex === 1,
+    )).toBe(true);
+
+    const first = fixture.db
+      .query('SELECT answered_count FROM match_players WHERE match_id = ? AND user_id = ?')
+      .get(fixture.match.matchId, fixture.first.id) as { answered_count: number };
+    const second = fixture.db
+      .query('SELECT answered_count FROM match_players WHERE match_id = ? AND user_id = ?')
+      .get(fixture.match.matchId, fixture.second.id) as { answered_count: number };
+    expect(first.answered_count).toBe(1);
+    expect(second.answered_count).toBe(0);
+  });
+
   test('a late answer for an expired question is rejected and earns no score', async () => {
     const fixture = await createFixture({ questionMs: 80, durationMs: 1_500 });
     fixtures.push(fixture);
