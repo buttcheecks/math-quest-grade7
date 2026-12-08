@@ -22,6 +22,13 @@ describe('RTL math isolation', () => {
     expect(isolateMath('حل المعادلة: 4x = 20')).toBe(`حل المعادلة: ${LRI}4x = 20${PDI}`);
   });
 
+  test('keeps comparison signs in LTR order inside RTL prompts and choices', () => {
+    expect(isolateMath('قارن: −8 ○ −2')).toBe(`قارن: ${LRI}−8 ○ −2${PDI}`);
+    expect(isolateMath('−8 < −2')).toBe(`${LRI}−8 < −2${PDI}`);
+    expect(isolateMath('<')).toBe(`${LRI}<${PDI}`);
+    expect(isolateMath('>')).toBe(`${LRI}>${PDI}`);
+  });
+
   test('isolates each expression separately and leaves plain prose alone', () => {
     expect(isolateMath('نضرب 3 × 4 = 12 ثم نجمع 12 + 1 = 13')).toBe(
       `نضرب ${LRI}3 × 4 = 12${PDI} ثم نجمع ${LRI}12 + 1 = 13${PDI}`,
