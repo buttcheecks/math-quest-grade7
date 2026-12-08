@@ -147,7 +147,7 @@ describe('Answer normalization and star rules', () => {
     for (const difficulty of ['easy', 'medium', 'hard'] as const) {
       for (let seed = 1; seed <= 100; seed += 1) {
         const question = template!.build(createRng(seed), difficulty);
-        const match = /\(2،\s*(\d+)\)\. ما الإحداثي/.exec(question.prompt);
+        const match = /\(2،\s*(\d+)\)\. ما إحداثي x/.exec(question.prompt);
         expect(match).not.toBeNull();
         expect(Number(match?.[1])).not.toBe(1);
       }

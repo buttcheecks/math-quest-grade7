@@ -52,6 +52,17 @@ describe('language copy', () => {
     expect(mathCopy('احسب: 8 × 7', 'ar')).toBe('احسب: 8 × 7');
   });
 
+  test('keeps coordinate variables as Latin x and y in Arabic questions', () => {
+    const xPrompt = mathCopy('النقطة (3، 5)؛ ما إحداثي x؟', 'ar');
+    const yPrompt = mathCopy('النقطة (3، 5)؛ ما إحداثي y؟', 'ar');
+    expect(xPrompt).toContain('x');
+    expect(yPrompt).toContain('y');
+    expect(xPrompt).not.toContain('السيني');
+    expect(yPrompt).not.toContain('الصادي');
+    expect(mathCopy('انعكست النقطة (3، 5) حول محور x.', 'en')).toContain('x-axis');
+    expect(mathCopy('انعكست النقطة (3، 5) حول محور y.', 'en')).toContain('y-axis');
+  });
+
   test('English mode translates generated prompts and explanations across the catalog', () => {
     const representativeLevels = [...new Map(LEVEL_SEQUENCE.map((level) => [level.topic, level])).values()];
     const englishCopy: string[] = [];

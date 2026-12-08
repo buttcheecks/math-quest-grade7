@@ -1268,7 +1268,7 @@ const coordinateTemplates: Template[] = [
     build(rng, difficulty) {
       const x = rng.int(1, tier(difficulty) === 0 ? 8 : 18);
       const y = rng.int(1, tier(difficulty) === 0 ? 8 : 18);
-      return inputQ(`النقطة (${x}، ${y})؛ ما الإحداثي السيني؟`, x, `الإحداثي السيني هو العدد الأول في الزوج المرتب، إذن x = ${x}.`);
+      return inputQ(`النقطة (${x}، ${y})؛ ما إحداثي x؟`, x, `إحداثي x هو العدد الأول في الزوج المرتب، إذن x = ${x}.`);
     },
   },
   {
@@ -1277,7 +1277,7 @@ const coordinateTemplates: Template[] = [
     build(rng, difficulty) {
       const x = rng.int(1, tier(difficulty) === 0 ? 8 : 18);
       const y = rng.int(1, tier(difficulty) === 0 ? 8 : 18);
-      return inputQ(`النقطة (${x}، ${y})؛ ما الإحداثي الصادي؟`, y, `الإحداثي الصادي هو العدد الثاني في الزوج المرتب، إذن y = ${y}.`);
+      return inputQ(`النقطة (${x}، ${y})؛ ما إحداثي y؟`, y, `إحداثي y هو العدد الثاني في الزوج المرتب، إذن y = ${y}.`);
     },
   },
   {
@@ -1299,7 +1299,7 @@ const coordinateTemplates: Template[] = [
     build(rng, difficulty) {
       const x1 = rng.int(1, 10);
       const distance = rng.int(1, tier(difficulty) === 0 ? 6 : 15);
-      return inputQ(`النقطتان (${x1}، 4) و(${x1 + distance}، 4) على خط أفقي. ما المسافة بينهما؟`, distance, `الإحداثي الصادي متساوٍ؛ المسافة الأفقية = ${x1 + distance} − ${x1} = ${distance}.`);
+      return inputQ(`النقطتان (${x1}، 4) و(${x1 + distance}، 4) على خط أفقي. ما المسافة بينهما؟`, distance, `إحداثي y متساوٍ؛ المسافة الأفقية = ${x1 + distance} − ${x1} = ${distance}.`);
     },
   },
   {
@@ -1310,7 +1310,7 @@ const coordinateTemplates: Template[] = [
       // Keep the vertical side non-zero; y = 1 would collapse this rectangle.
       const y = rng.int(2, tier(difficulty) === 0 ? 8 : 16);
       const width = rng.int(1, 7);
-      return inputQ(`رؤوس مستطيل هي (2، 1)، (${2 + width}، 1)، و(2، ${y}). ما الإحداثي السيني للرأس الرابع؟`, 2 + width, `في المستطيل تتساوى الإحداثيات السينية للرأسين على الضلع العمودي؛ الإحداثي المطلوب هو ${2 + width}.`);
+      return inputQ(`رؤوس مستطيل هي (2، 1)، (${2 + width}، 1)، و(2، ${y}). ما إحداثي x للرأس الرابع؟`, 2 + width, `في المستطيل تتساوى قيم x للرأسين على الضلع العمودي؛ إحداثي x المطلوب هو ${2 + width}.`);
     },
   },
 ];
@@ -1350,7 +1350,7 @@ const transformationTemplates: Template[] = [
     build(rng) {
       const x = rng.int(1, 9);
       const y = rng.int(1, 9);
-      return choiceQ(rng, `انعكست النقطة (${x}، ${y}) حول المحور السيني. ما صورتها؟`, `(${x}، −${y})`, [`(−${x}، ${y})`, `(${x}، ${y})`, `(−${x}، −${y})`], `الانعكاس حول المحور السيني يغيّر إشارة الإحداثي الصادي فقط: (${x}، −${y}).`);
+      return choiceQ(rng, `انعكست النقطة (${x}، ${y}) حول محور x. ما صورتها؟`, `(${x}، −${y})`, [`(−${x}، ${y})`, `(${x}، ${y})`, `(−${x}، −${y})`], `الانعكاس حول محور x يغيّر إشارة إحداثي y فقط: (${x}، −${y}).`);
     },
   },
   {
@@ -1359,7 +1359,7 @@ const transformationTemplates: Template[] = [
     build(rng) {
       const x = rng.int(1, 9);
       const y = rng.int(1, 9);
-      return choiceQ(rng, `انعكست النقطة (${x}، ${y}) حول المحور الصادي. ما صورتها؟`, `(−${x}، ${y})`, [`(${x}، −${y})`, `(${x}، ${y})`, `(−${x}، −${y})`], `الانعكاس حول المحور الصادي يغيّر إشارة الإحداثي السيني فقط: (−${x}، ${y}).`);
+      return choiceQ(rng, `انعكست النقطة (${x}، ${y}) حول محور y. ما صورتها؟`, `(−${x}، ${y})`, [`(${x}، −${y})`, `(${x}، ${y})`, `(−${x}، −${y})`], `الانعكاس حول محور y يغيّر إشارة إحداثي x فقط: (−${x}، ${y}).`);
     },
   },
   {
