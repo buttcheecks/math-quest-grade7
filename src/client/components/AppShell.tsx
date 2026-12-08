@@ -25,6 +25,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { text, language } = useLanguage();
   const location = useLocation();
   const path = location.split('?')[0] ?? '/';
+  const isPlaying = path.startsWith('/play/');
   if (!user) return null;
 
   const navLabels = [
@@ -37,7 +38,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   ];
 
   return (
-    <div className="app">
+    <div className={`app ${isPlaying ? 'app-playing' : ''}`}>
       <div className="ambient app-ambient" aria-hidden="true">
         <span className="orb orb-a" />
         <span className="orb orb-b" />

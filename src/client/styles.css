@@ -40,17 +40,17 @@
 
 :root {
   color-scheme: dark;
-  --bg: #070a13;
-  --bg-2: #0b1020;
-  --panel: rgba(17, 24, 45, 0.74);
-  --panel-solid: #111a31;
-  --panel-2: #16203a;
-  --panel-3: #1c2949;
-  --line: rgba(148, 163, 200, 0.16);
-  --line-strong: rgba(240, 193, 92, 0.42);
-  --text: #edf1ff;
-  --muted: #98a5c6;
-  --muted-2: #7482a5;
+  --bg: #060812;
+  --bg-2: #0a0e1d;
+  --panel: rgba(15, 21, 40, 0.82);
+  --panel-solid: #10172b;
+  --panel-2: #151d35;
+  --panel-3: #1b2744;
+  --line: rgba(160, 174, 210, 0.14);
+  --line-strong: rgba(240, 193, 92, 0.38);
+  --text: #f1f3fb;
+  --muted: #a5aec5;
+  --muted-2: #7d89a5;
   --gold: #f0c15c;
   --gold-bright: #ffe29a;
   --gold-deep: #a86f1f;
@@ -58,9 +58,22 @@
   --violet: #8d7cf8;
   --danger: #ff6b7d;
   --success: #4fe0a1;
+  --surface-raised: linear-gradient(145deg, rgba(21, 29, 52, 0.94), rgba(11, 16, 31, 0.94));
+  --surface-inset: rgba(7, 11, 22, 0.56);
   --radius: 18px;
   --radius-sm: 12px;
-  --shadow: 0 26px 70px rgba(0, 0, 0, 0.5);
+  --radius-lg: 24px;
+  --shadow: 0 24px 64px rgba(0, 0, 0, 0.38);
+  --shadow-soft: 0 12px 32px rgba(0, 0, 0, 0.22);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --app-bar-height: 68px;
+  --app-bar-height-mobile: 60px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --font-display: 'El Messiri', 'Cairo', 'Segoe UI', sans-serif;
   --font-body: 'Cairo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
@@ -75,6 +88,7 @@ html {
   min-height: 100%;
   background: var(--bg);
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -85,8 +99,8 @@ body {
   font-size: 15px;
   line-height: 1.55;
   background:
-    radial-gradient(1100px 760px at 84% -12%, rgba(100, 70, 180, 0.26), transparent 62%),
-    radial-gradient(900px 620px at -8% 108%, rgba(24, 128, 126, 0.17), transparent 60%),
+    radial-gradient(920px 620px at 88% -14%, rgba(96, 72, 186, 0.22), transparent 66%),
+    radial-gradient(760px 540px at -12% 108%, rgba(40, 102, 166, 0.14), transparent 64%),
     var(--bg);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
@@ -323,9 +337,9 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+  gap: var(--space-2);
   border: 1px solid transparent;
-  border-radius: 11px;
+  border-radius: var(--radius-sm);
   font-weight: 600;
   font-size: 0.9rem;
   line-height: 1;
@@ -334,6 +348,7 @@ button {
   white-space: nowrap;
   position: relative;
   overflow: hidden;
+  touch-action: manipulation;
 }
 
 .btn:disabled {
@@ -353,7 +368,8 @@ button {
 }
 
 .btn-md {
-  padding: 12px 20px;
+  min-height: 44px;
+  padding: 11px 18px;
 }
 
 .btn-lg {
@@ -364,7 +380,7 @@ button {
 
 .btn-primary {
   color: #1b1304;
-  background: linear-gradient(135deg, #ffe6a6 0%, var(--gold) 45%, #d39a39 100%);
+  background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 52%, #d39a39 100%);
   box-shadow: 0 10px 28px rgba(240, 193, 92, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
@@ -428,8 +444,8 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border: 1px solid transparent;
   border-radius: 10px;
   background: transparent;
@@ -486,11 +502,12 @@ button {
 
 .input {
   width: 100%;
+  min-height: 46px;
   padding: 13px 14px;
   color: var(--text);
-  background: rgba(7, 11, 22, 0.62);
+  background: var(--surface-inset);
   border: 1px solid rgba(148, 163, 200, 0.24);
-  border-radius: 11px;
+  border-radius: var(--radius-sm);
   font-size: 0.94rem;
   transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
 }
@@ -633,14 +650,13 @@ button {
 /* ---------- Cards ---------- */
 .card {
   position: relative;
-  padding: 24px;
+  min-width: 0;
+  padding: clamp(18px, 2.2vw, 24px);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background:
-    linear-gradient(160deg, rgba(28, 40, 72, 0.62), rgba(12, 18, 35, 0.78)),
-    var(--panel);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 18px 44px rgba(0, 0, 0, 0.22);
-  backdrop-filter: blur(14px);
+  background: var(--surface-raised);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), var(--shadow-soft);
+  backdrop-filter: blur(10px);
 }
 
 .card::before {
@@ -1136,6 +1152,7 @@ button {
 .app {
   min-height: 100dvh;
   position: relative;
+  min-width: 0;
 }
 
 .app-ambient {
@@ -1150,11 +1167,12 @@ button {
   display: flex;
   align-items: center;
   gap: 22px;
-  height: 68px;
-  padding: 0 clamp(16px, 3vw, 34px);
-  background: rgba(8, 12, 24, 0.76);
-  border-bottom: 1px solid rgba(148, 163, 200, 0.12);
-  backdrop-filter: blur(18px);
+  min-width: 0;
+  height: calc(var(--app-bar-height) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) clamp(16px, 3vw, 34px) 0;
+  background: rgba(7, 10, 20, 0.88);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(16px);
 }
 
 .app-brand {
@@ -1165,19 +1183,23 @@ button {
 .app-nav {
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-left: 18px;
+  flex: 1;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  margin-inline-start: 10px;
 }
 
 .nav-link {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 13px;
+  padding: 9px clamp(8px, 1vw, 13px);
   border-radius: 9px;
   color: var(--muted);
   font-size: 0.83rem;
   font-weight: 600;
+  white-space: nowrap;
   transition: color 0.18s ease, background 0.18s ease;
 }
 
@@ -1196,7 +1218,8 @@ button {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-left: auto;
+  flex: none;
+  margin-inline-start: auto;
 }
 
 .hud-points {
@@ -1232,7 +1255,7 @@ button {
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 5px 10px 5px 5px;
+  padding: 5px;
   border: 1px solid transparent;
   border-radius: 99px;
   color: var(--text);
@@ -1265,7 +1288,7 @@ button {
 
 .app-progress {
   position: sticky;
-  top: 68px;
+  top: calc(var(--app-bar-height) + env(safe-area-inset-top));
   z-index: 39;
   background: rgba(8, 12, 24, 0.8);
   backdrop-filter: blur(18px);
@@ -1292,8 +1315,9 @@ button {
   z-index: 1;
   width: 100%;
   max-width: 1240px;
+  min-width: 0;
   margin: 0 auto;
-  padding: 32px clamp(16px, 3vw, 34px) 64px;
+  padding: 28px clamp(16px, 3vw, 34px) 64px;
 }
 
 .mobile-nav {
@@ -1302,6 +1326,7 @@ button {
 
 /* ---------- Page ---------- */
 .page {
+  min-width: 0;
   animation: rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -1369,7 +1394,7 @@ button {
   gap: 34px;
   padding: clamp(26px, 4vw, 46px);
   border: 1px solid rgba(240, 193, 92, 0.2);
-  border-radius: 24px;
+  border-radius: var(--radius-lg);
   background:
     radial-gradient(560px 300px at 88% 8%, rgba(240, 193, 92, 0.13), transparent 68%),
     radial-gradient(480px 320px at -8% 110%, rgba(79, 224, 193, 0.08), transparent 68%),
@@ -2288,6 +2313,20 @@ button {
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1080px) {
+  .app-bar {
+    gap: 12px;
+  }
+
+  .app-nav {
+    margin-inline-start: 0;
+  }
+
+  .nav-link {
+    gap: 6px;
+    padding-inline: 8px;
+    font-size: 0.78rem;
+  }
+
   .auth-page {
     grid-template-columns: minmax(0, 0.9fr) minmax(400px, 1.1fr);
   }
@@ -2327,7 +2366,7 @@ button {
   }
 
   .app-main {
-    padding-bottom: 110px;
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
   }
 
   .mobile-nav {
@@ -2340,9 +2379,11 @@ button {
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
     padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
-    background: rgba(8, 12, 23, 0.92);
-    border-top: 1px solid rgba(148, 163, 200, 0.14);
-    backdrop-filter: blur(18px);
+    min-height: 64px;
+    background: rgba(7, 10, 20, 0.96);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.22);
+    backdrop-filter: blur(16px);
   }
 
   .mobile-nav-link {
@@ -2350,7 +2391,9 @@ button {
     flex-direction: column;
     align-items: center;
     gap: 4px;
-    padding: 7px 4px;
+    min-height: 48px;
+    padding: 6px 3px;
+    min-width: 0;
     border: 0;
     border-radius: 9px;
     background: transparent;
@@ -2358,11 +2401,27 @@ button {
     font-size: 0.62rem;
     font-weight: 600;
     cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .mobile-nav-link span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .mobile-nav-link.is-active {
     color: var(--gold);
     background: rgba(240, 193, 92, 0.08);
+  }
+
+  .app-playing .mobile-nav {
+    display: none;
+  }
+
+  .app-playing .app-main {
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
   }
 
   .hub-grid,
@@ -2432,13 +2491,17 @@ button {
   }
 
   .app-bar {
-    height: 60px;
+    height: calc(var(--app-bar-height-mobile) + env(safe-area-inset-top));
     gap: 10px;
-    padding: 0 14px;
+    padding: env(safe-area-inset-top) 14px 0;
+  }
+
+  .app-bar-right {
+    gap: 7px;
   }
 
   .app-progress {
-    top: 60px;
+    top: calc(var(--app-bar-height-mobile) + env(safe-area-inset-top));
   }
 
   .hud-points {
@@ -2462,7 +2525,11 @@ button {
   }
 
   .app-main {
-    padding: 22px 14px 108px;
+    padding: 20px 14px calc(88px + env(safe-area-inset-bottom));
+  }
+
+  .app-playing .app-main {
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
   }
 
   .card {
@@ -2669,16 +2736,6 @@ html[dir='rtl'] .select {
 html[dir='rtl'] .auth-aside {
   border-right: 0;
   border-left: 1px solid rgba(148, 163, 200, 0.1);
-}
-
-html[dir='rtl'] .app-nav {
-  margin-left: 0;
-  margin-right: 18px;
-}
-
-html[dir='rtl'] .app-bar-right {
-  margin-left: 0;
-  margin-right: auto;
 }
 
 html[dir='rtl'] .detail-list dd {
