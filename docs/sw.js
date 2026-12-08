@@ -43,11 +43,13 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
-        .then((response) => {
+      .then((response) => {
           if (response.ok) caches.open(CACHE).then((cache) => cache.put(`${BASE}index.html`, response.clone()));
           return response;
         })
-        .catch(() => caches.match(`${BASE}index.html`)),
+        .catch(() => caches.match(`${BASE}index.html`).then((cached) => (
+          cached ?? caches.match(BASE).then((root) => root ?? Response.error())
+        ))),
     );
     return;
   }
