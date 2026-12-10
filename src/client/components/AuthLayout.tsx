@@ -5,6 +5,7 @@ import { useLanguage } from '../i18n';
 
 export function AuthLayout({ children, mode }: { children: ReactNode; mode: 'login' | 'register' | 'recover' | 'owner-setup' }) {
   const { text } = useLanguage();
+  const isOwnerSetup = mode === 'owner-setup';
   const copy = {
     login: {
       eyebrow: 'تعلّم الرياضيات',
@@ -44,31 +45,31 @@ export function AuthLayout({ children, mode }: { children: ReactNode; mode: 'log
       <aside className="auth-aside">
         <Logo />
         <div className="auth-aside-body">
-          <span className="eyebrow">{text(copy.eyebrow, copy.eyebrowEn)}</span>
+          <span className="eyebrow">{isOwnerSetup ? copy.eyebrowEn : text(copy.eyebrow, copy.eyebrowEn)}</span>
           <h1>
-            {text('أتقن الرياضيات.', 'Build your math skills.')}
+            {isOwnerSetup ? 'Build your math skills.' : text('أتقن الرياضيات.', 'Build your math skills.')}
             <br />
-            <em>{text('خطوة بخطوة.', 'One step at a time.')}</em>
+            <em>{isOwnerSetup ? 'One step at a time.' : text('خطوة بخطوة.', 'One step at a time.')}</em>
           </h1>
-          <p>{text(copy.body, copy.bodyEn)}</p>
+          <p>{isOwnerSetup ? copy.bodyEn : text(copy.body, copy.bodyEn)}</p>
           <ul className="feature-list">
             <li>
               <span className="feature-icon"><Icon name="map" size={18} /></span>
-              <span>{text('تدرّب على رياضيات الصف السابع حسب الموضوع', 'Grade 7 math practice, organized by topic')}</span>
+              <span>{isOwnerSetup ? 'Grade 7 math practice, organized by topic' : text('تدرّب على رياضيات الصف السابع حسب الموضوع', 'Grade 7 math practice, organized by topic')}</span>
             </li>
             <li>
               <span className="feature-icon"><Icon name="chart" size={18} /></span>
-              <span>{text('تقدّم واضح وتحديات رياضية', 'Clear progress and friendly math challenges')}</span>
+              <span>{isOwnerSetup ? 'Clear progress and friendly math challenges' : text('تقدّم واضح وتحديات رياضية', 'Clear progress and friendly math challenges')}</span>
             </li>
             <li>
               <span className="feature-icon"><Icon name="shield" size={18} /></span>
-              <span>{text('اسم مستعار خاص. بلا بريد إلكتروني.', 'Use a nickname. No email address required.')}</span>
+              <span>{isOwnerSetup ? 'Use a nickname. No email address required.' : text('اسم مستعار خاص. بلا بريد إلكتروني.', 'Use a nickname. No email address required.')}</span>
             </li>
           </ul>
         </div>
         <div className="auth-aside-foot">
           <span className="seal">VII</span>
-          <span>{text('الصف السابع · منهج الرياضيات', 'Grade 7 · Mathematics')}</span>
+          <span>{isOwnerSetup ? 'Grade 7 · Mathematics' : text('الصف السابع · منهج الرياضيات', 'Grade 7 · Mathematics')}</span>
         </div>
       </aside>
 
@@ -78,7 +79,7 @@ export function AuthLayout({ children, mode }: { children: ReactNode; mode: 'log
         </div>
         <div className="auth-card">{children}</div>
         <p className="auth-footnote">
-          <Icon name="lock" size={13} /> {text('كلمات المرور مشفّرة. استخدم اسمًا مستعارًا، لا اسمك الحقيقي أبدًا.', 'Passwords are protected. Use a nickname, not your real name.')}
+          <Icon name="lock" size={13} /> {isOwnerSetup ? 'Passwords are protected. Use a nickname, not your real name.' : text('كلمات المرور مشفّرة. استخدم اسمًا مستعارًا، لا اسمك الحقيقي أبدًا.', 'Passwords are protected. Use a nickname, not your real name.')}
         </p>
       </main>
     </div>

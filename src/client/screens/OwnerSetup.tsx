@@ -23,15 +23,15 @@ export function OwnerSetupScreen() {
     event.preventDefault();
     setError('');
     if (secret.trim().length < 32) {
-      setError('أدخل رمز التهيئة الذي ضبطته في Render.');
+      setError('Enter the setup secret configured in Render.');
       return;
     }
     if (password.length < 8 || !/\p{L}/u.test(password) || !/\d/.test(password)) {
-      setError('يجب أن تتكون كلمة المرور من 8 أحرف على الأقل، وأن تحتوي على حرف ورقم.');
+      setError('Use at least 8 characters, including at least one letter and one number.');
       return;
     }
     if (password !== confirmPassword) {
-      setError('كلمتا المرور غير متطابقتين.');
+      setError('The passwords do not match.');
       return;
     }
 
@@ -54,17 +54,17 @@ export function OwnerSetupScreen() {
     return (
       <div className="auth-form recovery-step">
         <div className="auth-heading">
-          <span className="eyebrow">تم إعداد حساب المالك</span>
-          <h1>احفظ أكواد الاسترداد</h1>
-          <p>أصبح حساب kosay حساب المالك. احتفظ بهذه الأكواد الستة في مكان آمن؛ ستظهر مرة واحدة فقط.</p>
+          <span className="eyebrow">Owner account configured</span>
+          <h1>Save your recovery codes</h1>
+          <p>The kosay account is now the owner account. Store these six recovery codes somewhere safe; they will only be shown once.</p>
         </div>
         <RecoveryCodeList
           codes={setup.recoveryCodes}
           showConfirm
-          confirmLabel="الدخول إلى ماث كويست"
+          confirmLabel="Continue to Math Quest"
           onConfirm={() => {
             applyMe(setup);
-            push('تم إعداد حساب المالك وتسجيل الدخول.', 'success');
+            push('Owner account configured and signed in.', 'success');
             navigate('/');
           }}
         />
@@ -75,16 +75,16 @@ export function OwnerSetupScreen() {
   return (
     <div className="auth-form">
       <div className="auth-heading">
-        <span className="eyebrow">حساب المالك · kosay</span>
-        <h1>إعداد حساب المالك</h1>
-        <p>أدخل رمز التهيئة الخاص، ثم اختر كلمة مرور جديدة. سيُحافَظ على تقدم حساب kosay الحالي.</p>
+        <span className="eyebrow">Owner account · kosay</span>
+        <h1>Set up the owner account</h1>
+        <p>Enter the private setup secret and choose a new password. Existing kosay account progress will be preserved.</p>
       </div>
 
       {error ? <Alert tone="error">{error}</Alert> : null}
 
       <form onSubmit={(event) => void submit(event)} noValidate>
         <Field
-          label="رمز التهيئة من Render"
+          label="Render setup secret"
           name="bootstrapSecret"
           type="password"
           autoComplete="off"
@@ -94,17 +94,17 @@ export function OwnerSetupScreen() {
           maxLength={256}
         />
         <Field
-          label="كلمة مرور جديدة لحساب kosay"
+          label="New password for kosay"
           name="password"
           type="password"
           autoComplete="new-password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           maxLength={128}
-          hint="8 أحرف على الأقل، مع حرف ورقم."
+          hint="At least 8 characters, including a letter and a number."
         />
         <Field
-          label="تأكيد كلمة المرور"
+          label="Confirm password"
           name="confirmPassword"
           type="password"
           autoComplete="new-password"
@@ -113,7 +113,7 @@ export function OwnerSetupScreen() {
           maxLength={128}
         />
         <Button type="submit" size="lg" loading={busy} iconRight="shield" className="full-width">
-          إعداد حساب المالك
+          Set up owner account
         </Button>
       </form>
     </div>

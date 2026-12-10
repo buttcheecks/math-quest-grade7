@@ -60,9 +60,10 @@ export function App() {
   }, [settings?.reducedMotion]);
 
   useEffect(() => {
-    document.documentElement.lang = language;
-    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
-  }, [language]);
+    const pageLanguage = path === '/owner-setup' ? 'en' : language;
+    document.documentElement.lang = pageLanguage;
+    document.documentElement.dir = pageLanguage === 'ar' ? 'rtl' : 'ltr';
+  }, [language, path]);
 
   if (status === 'loading') return <Splash />;
 
