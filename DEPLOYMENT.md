@@ -30,8 +30,7 @@ After the new deployment is live, make one HTTPS `POST` to `/api/auth/owner-boot
 
 - `X-MQ-Request: 1`
 - `X-MQ-Owner-Bootstrap: <the configured secret>`
-- JSON body `{"password":"<new password>"}` when `kosay` does not already exist.
-- If the legacy `kosay` account exists, include its current password as `currentPassword` too, to prove account ownership before changing its password and role.
+- JSON body `{"password":"<new password>"}`. The secret authorizes this one-time setup; if a legacy `kosay` account exists, its account and progress are preserved while its password and role are set.
 
 The response establishes the account session and returns one-time recovery codes; store those codes securely. The endpoint is permanently disabled once an owner exists. Remove the bootstrap secret from Render after successful setup. The current free Render service uses ephemeral storage, so do not use it for real student accounts or rely on it to preserve the owner account.
 

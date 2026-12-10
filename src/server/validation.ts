@@ -31,7 +31,6 @@ export const registerSchema = z.object({
 
 export const ownerBootstrapSchema = z.object({
   password: passwordSchema,
-  currentPassword: z.string().min(1).max(PASSWORD_MAX).optional(),
 });
 
 export const loginSchema = z.object({

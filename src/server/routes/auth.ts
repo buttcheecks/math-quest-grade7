@@ -90,13 +90,6 @@ async function bootstrapOwner(req: Request, ctx: AppContext, server: AppServer):
   }
 
   let user = findUserByUsername(ctx.db, 'kosay');
-  if (user) {
-    if (!input.currentPassword || !(await verifyPassword(input.currentPassword, user.password_hash))) {
-      throw new HttpError(403, 'EXISTING_ACCOUNT_PROOF_REQUIRED', 'أدخل كلمة المرور الحالية لحساب kosay لإثبات ملكيته.');
-    }
-  } else if (input.currentPassword) {
-    throw new HttpError(400, 'UNEXPECTED_CURRENT_PASSWORD', 'لا حاجة لكلمة المرور الحالية عند إنشاء الحساب لأول مرة.');
-  }
 
   const passwordHash = await hashPassword(input.password);
   let created = false;

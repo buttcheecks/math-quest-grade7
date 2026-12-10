@@ -148,17 +148,17 @@ describe('role security and protected owner setup', () => {
     expect(login.status).toBe(200);
     expect((await fixture.request('/api/admin/summary', { cookie: cookie(login) })).status).toBe(403);
 
-    const noProof = await fixture.request('/api/auth/owner-bootstrap', {
+    const wrongSecret = await fixture.request('/api/auth/owner-bootstrap', {
       method: 'POST',
-      secret: bootstrapSecret,
+      secret: 'incorrect-bootstrap-secret',
       body: { password: 'newkosay1234' },
     });
-    expect(noProof.status).toBe(403);
+    expect(wrongSecret.status).toBe(403);
 
     const claim = await fixture.request('/api/auth/owner-bootstrap', {
       method: 'POST',
       secret: bootstrapSecret,
-      body: { currentPassword: oldPassword, password: 'newkosay1234' },
+      body: { password: 'newkosay1234' },
     });
     expect(claim.status).toBe(200);
     expect(((await claim.json()) as { user: { username: string; role: string } }).user)
