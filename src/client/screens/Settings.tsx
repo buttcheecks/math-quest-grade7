@@ -395,7 +395,13 @@ export function SettingsScreen() {
             </div>
             <div>
               <dt>{text('الدور', 'Role')}</dt>
-              <dd>{user.role === 'teacher' ? text('معلم', 'Teacher') : text('طالب', 'Student')}</dd>
+              <dd>
+                {user.role === 'owner'
+                  ? text('مالك المنصة', 'Platform owner')
+                  : user.role === 'teacher'
+                    ? text('معلم', 'Teacher')
+                    : text('طالب', 'Student')}
+              </dd>
             </div>
             <div>
               <dt>{text('تاريخ الإنشاء', 'Created')}</dt>

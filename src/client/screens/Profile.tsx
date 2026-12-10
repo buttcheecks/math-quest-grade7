@@ -25,7 +25,11 @@ export function ProfileScreen() {
   const dirty = avatar !== user.avatar || title !== user.title;
   const accuracy = user.accuracy === null ? '—' : `${Math.round(user.accuracy * 100)}%`;
   const selectedTitle = gameCopy(TITLES.find((item) => item.id === title)?.name ?? 'مبتدئ', language);
-  const roleName = user.role === 'teacher' ? text('معلم', 'Teacher') : text('طالب', 'Student');
+  const roleName = user.role === 'owner'
+    ? text('مالك المنصة', 'Platform owner')
+    : user.role === 'teacher'
+      ? text('معلم', 'Teacher')
+      : text('طالب', 'Student');
 
   async function save() {
     setError('');
