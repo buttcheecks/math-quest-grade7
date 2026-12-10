@@ -43,6 +43,7 @@ export const RESERVED_USERNAMES = new Set([
   'staff',
   'root',
   'owner',
+  'kosay',
   'null',
   'undefined',
 ]);

@@ -12,4 +12,5 @@ export interface AppContext {
   db: Database;
   sessionTtlDays: number;
   publicDir: string;
+  ownerBootstrapSecret?: string;
 }

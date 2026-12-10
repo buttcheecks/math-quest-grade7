@@ -7,7 +7,7 @@ CREATE TABLE users (
   id TEXT PRIMARY KEY,
   username TEXT NOT NULL COLLATE NOCASE,
   password_hash TEXT NOT NULL,
-  role TEXT NOT NULL DEFAULT 'student' CHECK (role IN ('student', 'teacher')),
+  role TEXT NOT NULL DEFAULT 'student' CHECK (role IN ('student', 'teacher', 'owner')),
   avatar TEXT NOT NULL DEFAULT 'ember',
   title TEXT NOT NULL DEFAULT 'apprentice',
   points INTEGER NOT NULL DEFAULT 0 CHECK (points >= 0),
@@ -206,6 +206,46 @@ SET points = 0,
     updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now');
 `;
 
+// SQLite cannot alter a CHECK constraint in place. Rebuild only the users table
+// with foreign-key enforcement temporarily disabled; all referencing tables
+// retain their existing `users` references and every column/value is copied.
+const SCHEMA_V7 = `
+CREATE TABLE users_role_v7 (
+  id TEXT PRIMARY KEY,
+  username TEXT NOT NULL COLLATE NOCASE,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'student' CHECK (role IN ('student', 'teacher', 'owner')),
+  avatar TEXT NOT NULL DEFAULT 'ember',
+  title TEXT NOT NULL DEFAULT 'apprentice',
+  points INTEGER NOT NULL DEFAULT 0 CHECK (points >= 0),
+  xp INTEGER NOT NULL DEFAULT 0 CHECK (xp >= 0),
+  level INTEGER NOT NULL DEFAULT 1,
+  streak INTEGER NOT NULL DEFAULT 0,
+  last_practice_date TEXT,
+  total_answered INTEGER NOT NULL DEFAULT 0,
+  total_correct INTEGER NOT NULL DEFAULT 0,
+  wins INTEGER NOT NULL DEFAULT 0,
+  losses INTEGER NOT NULL DEFAULT 0,
+  is_disabled INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE (username)
+);
+INSERT INTO users_role_v7 (
+  id, username, password_hash, role, avatar, title, points, xp, level, streak,
+  last_practice_date, total_answered, total_correct, wins, losses, is_disabled,
+  created_at, updated_at
+)
+SELECT
+  id, username, password_hash, role, avatar, title, points, xp, level, streak,
+  last_practice_date, total_answered, total_correct, wins, losses, is_disabled,
+  created_at, updated_at
+FROM users;
+DROP TABLE users;
+ALTER TABLE users_role_v7 RENAME TO users;
+CREATE UNIQUE INDEX idx_users_single_owner ON users(role) WHERE role = 'owner';
+`;
+
 export type AppDatabase = Database;
 
 export function openDatabase(path: string): AppDatabase {
@@ -264,5 +304,20 @@ export function migrate(db: AppDatabase): void {
       db.exec(SCHEMA_V6);
       db.exec('PRAGMA user_version = 6;');
     })();
+  }
+  if (version < 7) {
+    db.exec('PRAGMA foreign_keys = OFF;');
+    try {
+      db.transaction(() => {
+        db.exec(SCHEMA_V7);
+        const violations = db.query('PRAGMA foreign_key_check').all();
+        if (violations.length > 0) {
+          throw new Error('Database migration v7 created foreign-key violations');
+        }
+        db.exec('PRAGMA user_version = 7;');
+      })();
+    } finally {
+      db.exec('PRAGMA foreign_keys = ON;');
+    }
   }
 }

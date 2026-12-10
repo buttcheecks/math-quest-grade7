@@ -1,6 +1,6 @@
 import type { AvatarId, TitleId } from './catalog';
 
-export type Role = 'student' | 'teacher';
+export type Role = 'student' | 'teacher' | 'owner';
 
 export interface PublicUser {
   id: string;

@@ -6,6 +6,7 @@ import { openDatabase } from './db';
 import { apiError, checkOrigin, errorFromUnknown, jsonResponse } from './http';
 import { MatchHub } from './match/hub';
 import { handleAuthRoutes } from './routes/auth';
+import { handleAdminRoutes } from './routes/admin';
 import { handleGameRoutes } from './routes/game';
 import { handleMatchRoutes } from './routes/matches';
 import { handleProfileRoutes } from './routes/profile';
@@ -95,6 +96,9 @@ async function route(req: Request, ctx: AppContext, server: AppServer, hub: Matc
     return jsonResponse({ ok: true, service: 'math-quest', version: 1 });
   }
 
+  const adminResponse = handleAdminRoutes(req, url, ctx, server);
+  if (adminResponse) return adminResponse;
+
   const gameResponse = await handleGameRoutes(req, url, ctx, server);
   if (gameResponse) return gameResponse;
 
@@ -144,6 +148,7 @@ export interface StartServerOptions {
   port?: number;
   hostname?: string;
   sessionTtlDays?: number;
+  ownerBootstrapSecret?: string;
 }
 
 export interface RunningServer {
@@ -160,6 +165,7 @@ export function startServer(options: StartServerOptions = {}): RunningServer {
     db,
     publicDir: options.publicDir ?? config.publicDir,
     sessionTtlDays: options.sessionTtlDays ?? config.sessionTtlDays,
+    ownerBootstrapSecret: options.ownerBootstrapSecret ?? process.env.MATHQUEST_OWNER_BOOTSTRAP_SECRET,
   };
   const hub = new MatchHub({ db });
 

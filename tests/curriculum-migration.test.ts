@@ -2,7 +2,7 @@ import { afterAll, describe, expect, test } from 'bun:test';
 import { rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { openDatabase } from '../src/server/db';
+import { migrate, openDatabase } from '../src/server/db';
 import { createUser } from '../src/server/repositories/users';
 
 const dbPath = join(tmpdir(), `mathquest-curriculum-v6-${process.pid}-${crypto.randomUUID()}.db`);
@@ -63,7 +63,37 @@ describe('curriculum progress reset migration', () => {
     expect(upgraded.query('SELECT COUNT(*) AS count FROM game_attempts').get()).toEqual({ count: 0 });
     expect(upgraded.query('SELECT COUNT(*) AS count FROM matches').get()).toEqual({ count: 0 });
     expect(upgraded.query('SELECT COUNT(*) AS count FROM point_events').get()).toEqual({ count: 0 });
-    expect(upgraded.query('PRAGMA user_version').get()).toEqual({ user_version: 6 });
+    expect(upgraded.query('PRAGMA user_version').get()).toEqual({ user_version: 7 });
     upgraded.close();
+  });
+
+  test('role migration preserves existing account data and foreign-key references', () => {
+    const db = openDatabase(':memory:');
+    const user = createUser(db, 'RoleMigrationUser', 'not-a-real-password-hash');
+    db.query('UPDATE users SET points = 123, xp = 140, total_answered = 9, total_correct = 7 WHERE id = ?').run(user.id);
+    db.query(
+      `INSERT INTO level_progress (user_id, level_id, stars, attempts, updated_at)
+       VALUES (?, 'w1-l1', 2, 3, '2026-12-09T00:00:00.000Z')`,
+    ).run(user.id);
+    db.exec('PRAGMA user_version = 6;');
+
+    migrate(db);
+
+    expect(db.query('SELECT username, points, xp, total_answered, total_correct, role FROM users WHERE id = ?').get(user.id))
+      .toEqual({
+        username: 'RoleMigrationUser',
+        points: 123,
+        xp: 140,
+        total_answered: 9,
+        total_correct: 7,
+        role: 'student',
+      });
+    expect(db.query('SELECT stars FROM level_progress WHERE user_id = ?').get(user.id)).toEqual({ stars: 2 });
+    expect(db.query('PRAGMA foreign_key_check').all()).toEqual([]);
+    db.query("UPDATE users SET role = 'owner' WHERE id = ?").run(user.id);
+    expect(() => db.query("UPDATE users SET role = 'invalid' WHERE id = ?").run(user.id)).toThrow();
+    const secondUser = createUser(db, 'SecondOwnerCandidate', 'not-a-real-password-hash');
+    expect(() => db.query("UPDATE users SET role = 'owner' WHERE id = ?").run(secondUser.id)).toThrow();
+    db.close();
   });
 });

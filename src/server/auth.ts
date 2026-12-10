@@ -1,4 +1,5 @@
 import type { Database } from 'bun:sqlite';
+import type { Role } from '../shared/types';
 import { HttpError, nowIso } from './http';
 import { parseCookies, SESSION_COOKIE, sha256 } from './security';
 import { findUserById, type UserRow } from './repositories/users';
@@ -50,6 +51,14 @@ export function requireAuth(req: Request, db: Database): AuthContext {
   const auth = getAuth(req, db);
   if (!auth) {
     throw new HttpError(401, 'UNAUTHORIZED', 'يرجى تسجيل الدخول للمتابعة.');
+  }
+  return auth;
+}
+
+export function requireRole(req: Request, db: Database, allowedRoles: readonly Role[]): AuthContext {
+  const auth = requireAuth(req, db);
+  if (!allowedRoles.includes(auth.user.role)) {
+    throw new HttpError(403, 'FORBIDDEN', 'ليست لديك صلاحية لتنفيذ هذا الإجراء.');
   }
   return auth;
 }

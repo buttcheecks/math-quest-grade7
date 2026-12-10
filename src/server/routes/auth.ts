@@ -1,4 +1,5 @@
 import type { Database } from 'bun:sqlite';
+import { timingSafeEqual } from 'node:crypto';
 import type { MeResponse } from '../../shared/types';
 import { getAuth, requireAuth, rotateSession, startSession, endSession } from '../auth';
 import type { AppServer } from '../context';
@@ -8,6 +9,7 @@ import {
   hashPassword,
   randomToken,
   sessionCookie,
+  sha256,
   verifyPassword,
 } from '../security';
 import {
@@ -37,6 +39,7 @@ import {
 import {
   changePasswordSchema,
   loginSchema,
+  ownerBootstrapSchema,
   recoverSchema,
   registerSchema,
   regenerateRecoverySchema,
@@ -64,6 +67,75 @@ function cookieFor(req: Request, token: string, ctx: AppContext): string {
 
 function isUniqueUsernameError(error: unknown): boolean {
   return String(error).toLowerCase().includes('unique') && String(error).toLowerCase().includes('username');
+}
+
+function bootstrapSecretMatches(expected: string, provided: string): boolean {
+  return timingSafeEqual(Buffer.from(sha256(expected)), Buffer.from(sha256(provided)));
+}
+
+async function bootstrapOwner(req: Request, ctx: AppContext, server: AppServer): Promise<Response> {
+  rateLimit(req, server, 'owner-bootstrap', 5, 60 * 60 * 1000);
+  const expectedSecret = ctx.ownerBootstrapSecret;
+  if (!expectedSecret || expectedSecret.length < 32) {
+    throw new HttpError(404, 'NOT_FOUND', 'المسار غير موجود.');
+  }
+  const providedSecret = req.headers.get('x-mq-owner-bootstrap') ?? '';
+  if (!bootstrapSecretMatches(expectedSecret, providedSecret)) {
+    throw new HttpError(403, 'FORBIDDEN', 'بيانات التهيئة غير صحيحة.');
+  }
+
+  const input = await readJson(req, ownerBootstrapSchema);
+  if (ctx.db.query("SELECT 1 FROM users WHERE role = 'owner' LIMIT 1").get()) {
+    throw new HttpError(409, 'OWNER_ALREADY_CONFIGURED', 'تم إعداد حساب المالك بالفعل.');
+  }
+
+  let user = findUserByUsername(ctx.db, 'kosay');
+  if (user) {
+    if (!input.currentPassword || !(await verifyPassword(input.currentPassword, user.password_hash))) {
+      throw new HttpError(403, 'EXISTING_ACCOUNT_PROOF_REQUIRED', 'أدخل كلمة المرور الحالية لحساب kosay لإثبات ملكيته.');
+    }
+  } else if (input.currentPassword) {
+    throw new HttpError(400, 'UNEXPECTED_CURRENT_PASSWORD', 'لا حاجة لكلمة المرور الحالية عند إنشاء الحساب لأول مرة.');
+  }
+
+  const passwordHash = await hashPassword(input.password);
+  let created = false;
+  if (!user) {
+    try {
+      user = createUser(ctx.db, 'kosay', passwordHash);
+      created = true;
+    } catch (error) {
+      if (isUniqueUsernameError(error)) {
+        throw new HttpError(409, 'OWNER_SETUP_RACE', 'تغيّرت بيانات الحساب أثناء التهيئة؛ أعد المحاولة.');
+      }
+      throw error;
+    }
+  }
+
+  const target = user;
+  const expectedOldHash = target.password_hash;
+  ctx.db.transaction(() => {
+    if (ctx.db.query("SELECT 1 FROM users WHERE role = 'owner' LIMIT 1").get()) {
+      throw new HttpError(409, 'OWNER_ALREADY_CONFIGURED', 'تم إعداد حساب المالك بالفعل.');
+    }
+    const latest = findUserById(ctx.db, target.id);
+    if (!latest || latest.password_hash !== expectedOldHash) {
+      throw new HttpError(409, 'OWNER_SETUP_RACE', 'تغيّرت بيانات الحساب أثناء التهيئة؛ أعد المحاولة.');
+    }
+    ctx.db.query("UPDATE users SET username = 'kosay', role = 'owner', password_hash = ?, updated_at = ? WHERE id = ?")
+      .run(passwordHash, new Date().toISOString(), target.id);
+    deleteAllSessions(ctx.db, target.id);
+  })();
+
+  const recoveryCodes = replaceRecoveryCodes(ctx.db, target.id);
+  recordAuthEvent(ctx.db, 'owner_bootstrap', target.id, 'kosay');
+  const { token } = startSession(req, ctx.db, target.id, ctx.sessionTtlDays);
+  const refreshed = findUserById(ctx.db, target.id);
+  if (!refreshed) throw new Error('Owner account disappeared during bootstrap');
+  return jsonResponse(
+    { ...buildMe(ctx.db, refreshed), recoveryCodes },
+    { status: created ? 201 : 200, headers: { 'Set-Cookie': cookieFor(req, token, ctx) } },
+  );
 }
 
 async function register(req: Request, ctx: AppContext, server: AppServer): Promise<Response> {
@@ -215,6 +287,7 @@ export async function handleAuthRoutes(
   }
 
   if (req.method === 'POST' && path === '/api/auth/register') return register(req, ctx, server);
+  if (req.method === 'POST' && path === '/api/auth/owner-bootstrap') return bootstrapOwner(req, ctx, server);
   if (req.method === 'POST' && path === '/api/auth/login') return login(req, ctx, server);
   if (req.method === 'POST' && path === '/api/auth/recover') return recover(req, ctx, server);
 

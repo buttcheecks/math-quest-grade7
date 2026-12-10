@@ -22,6 +22,19 @@ Progress stays in that browser's local storage. It is not shared with the full s
 
 **Important limits:** Render's free service sleeps after 15 idle minutes, may take about a minute to wake, and loses its local files/database on sleep, restart, or redeploy. This means server accounts and social data can disappear, even though browser-local practice progress remains. Free hosting is not suitable for real student accounts or dependable multiplayer. Do not enter real names or sensitive information.
 
+### One-time Kosay owner setup
+
+Owner rights are not inferred from the username. To create the protected `kosay` owner account, an operator must temporarily configure `MATHQUEST_OWNER_BOOTSTRAP_SECRET` in the Render service's Environment settings. Generate a random secret of at least 32 characters (for example, `openssl rand -hex 32`); never commit it or send it in chat.
+
+After the new deployment is live, make one HTTPS `POST` to `/api/auth/owner-bootstrap` with:
+
+- `X-MQ-Request: 1`
+- `X-MQ-Owner-Bootstrap: <the configured secret>`
+- JSON body `{"password":"<new password>"}` when `kosay` does not already exist.
+- If the legacy `kosay` account exists, include its current password as `currentPassword` too, to prove account ownership before changing its password and role.
+
+The response establishes the account session and returns one-time recovery codes; store those codes securely. The endpoint is permanently disabled once an owner exists. Remove the bootstrap secret from Render after successful setup. The current free Render service uses ephemeral storage, so do not use it for real student accounts or rely on it to preserve the owner account.
+
 ## Recommended first host: Railway
 
 Railway is a practical first host for this app because it can build the included Dockerfile, provide a public HTTPS domain, and mount persistent storage for SQLite. The app also uses WebSockets for multiplayer. Keep it as **one service/replica**: SQLite and its volume are not configured for multiple app instances.
