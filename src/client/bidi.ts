@@ -6,8 +6,8 @@
  * `isolateMath` wraps each math run in Unicode LTR isolate characters (LRI…PDI) so it
  * always renders exactly as written, even inside an RTL paragraph.
  */
-const MATH_RUN = /[0-9xX(−+\-][0-9xX+\-−×÷=<>≤≥○/:().,%°²³\s]*[0-9xX)%°²³]/g;
-const HAS_OPERATOR = /[+\-−×÷=<>≤≥○/:]/;
+const MATH_RUN = /[0-9xX(−+\-][0-9xX+\-−×÷=<>≤≥○/:().,،%°²³\s]*[0-9xX)%°²³]/g;
+const HAS_OPERATOR = /[+\-−×÷=<>≤≥○/:,،]/;
 const HAS_DIGIT = /[0-9]/;
 const COMPARISON_SYMBOL = /^[<>=≤≥]$/;
 

@@ -29,6 +29,11 @@ describe('RTL math isolation', () => {
     expect(isolateMath('>')).toBe(`${LRI}>${PDI}`);
   });
 
+  test('keeps x first and y second in ordered coordinate pairs inside RTL text', () => {
+    expect(isolateMath('النقطة (3، 5)')).toBe(`النقطة ${LRI}(3، 5)${PDI}`);
+    expect(isolateMath('النقطة (−3، 5)')).toBe(`النقطة ${LRI}(−3، 5)${PDI}`);
+  });
+
   test('isolates each expression separately and leaves plain prose alone', () => {
     expect(isolateMath('نضرب 3 × 4 = 12 ثم نجمع 12 + 1 = 13')).toBe(
       `نضرب ${LRI}3 × 4 = 12${PDI} ثم نجمع ${LRI}12 + 1 = 13${PDI}`,
