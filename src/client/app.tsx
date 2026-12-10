@@ -10,6 +10,7 @@ import { HubScreen } from './screens/Hub';
 import { LeaderboardScreen } from './screens/Leaderboard';
 import { LoginScreen } from './screens/Login';
 import { NotFoundScreen } from './screens/NotFound';
+import { OwnerSetupScreen } from './screens/OwnerSetup';
 import { PlayScreen } from './screens/Play';
 import { ProfileScreen } from './screens/Profile';
 import { RecoverScreen } from './screens/Recover';
@@ -18,7 +19,7 @@ import { SettingsScreen } from './screens/Settings';
 import { WorldsScreen } from './screens/Worlds';
 import { useLanguage } from './i18n';
 
-const PUBLIC_ROUTES = new Set(['/login', '/register', '/recover']);
+const PUBLIC_ROUTES = new Set(['/login', '/register', '/recover', '/owner-setup']);
 
 function Splash({ message = 'جارٍ فتح البوابة…' }: { message?: string }) {
   const { text } = useLanguage();
@@ -49,7 +50,7 @@ export function App() {
   useEffect(() => {
     if (status === 'anonymous' && !PUBLIC_ROUTES.has(path)) {
       navigate('/login', true);
-    } else if (status === 'authenticated' && PUBLIC_ROUTES.has(path)) {
+    } else if (status === 'authenticated' && PUBLIC_ROUTES.has(path) && path !== '/owner-setup') {
       navigate('/', true);
     }
   }, [status, path]);
@@ -66,6 +67,13 @@ export function App() {
   if (status === 'loading') return <Splash />;
 
   if (status === 'anonymous') {
+    if (path === '/owner-setup') {
+      return (
+        <AuthLayout mode="owner-setup">
+          <OwnerSetupScreen />
+        </AuthLayout>
+      );
+    }
     if (path === '/register') {
       return (
         <AuthLayout mode="register">
@@ -83,6 +91,14 @@ export function App() {
     return (
       <AuthLayout mode="login">
         <LoginScreen />
+      </AuthLayout>
+    );
+  }
+
+  if (path === '/owner-setup') {
+    return (
+      <AuthLayout mode="owner-setup">
+        <OwnerSetupScreen />
       </AuthLayout>
     );
   }

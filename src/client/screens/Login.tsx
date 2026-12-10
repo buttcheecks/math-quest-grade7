@@ -99,6 +99,9 @@ export function LoginScreen() {
         <Link to="/recover" className="subtle-link">
           <Icon name="key" size={14} /> {text('نسيت كلمة المرور؟', 'Forgot your password?')}
         </Link>
+        <Link to="/owner-setup" className="subtle-link">
+          {text('تهيئة حساب المالك', 'Owner account setup')}
+        </Link>
       </div>
     </div>
   );

@@ -113,10 +113,11 @@ function localizedFields(fields?: Record<string, string>): Record<string, string
 type RequestOptions = {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
   body?: unknown;
+  headers?: Record<string, string>;
 };
 
 export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const headers: Record<string, string> = { 'X-MQ-Request': '1' };
+  const headers: Record<string, string> = { 'X-MQ-Request': '1', ...options.headers };
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
 
   let response: Response;

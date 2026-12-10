@@ -3,7 +3,7 @@ import { Icon } from '../icons';
 import { Logo } from './ui';
 import { useLanguage } from '../i18n';
 
-export function AuthLayout({ children, mode }: { children: ReactNode; mode: 'login' | 'register' | 'recover' }) {
+export function AuthLayout({ children, mode }: { children: ReactNode; mode: 'login' | 'register' | 'recover' | 'owner-setup' }) {
   const { text } = useLanguage();
   const copy = {
     login: {
@@ -23,6 +23,12 @@ export function AuthLayout({ children, mode }: { children: ReactNode; mode: 'log
       body: 'استخدم أحد أكواد الاسترداد لمرة واحدة التي حفظتها عند إنشاء حسابك.',
       eyebrowEn: 'Account recovery',
       bodyEn: 'Use one of the single-use recovery codes you saved when you created your account.',
+    },
+    'owner-setup': {
+      eyebrow: 'إعداد آمن لمرة واحدة',
+      body: 'تهيئة حساب المالك تتطلب رمزًا خاصًا يضبطه مسؤول الخدمة في Render.',
+      eyebrowEn: 'Secure one-time setup',
+      bodyEn: 'Owner setup requires a private token configured by the service operator.',
     },
   }[mode];
 
