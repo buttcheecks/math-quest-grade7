@@ -246,6 +246,43 @@ ALTER TABLE users_role_v7 RENAME TO users;
 CREATE UNIQUE INDEX idx_users_single_owner ON users(role) WHERE role = 'owner';
 `;
 
+const SCHEMA_V8 = `
+CREATE TABLE admin_audit_log (
+  id TEXT PRIMARY KEY,
+  actor_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+  affected_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+  affected_username TEXT NOT NULL,
+  action TEXT NOT NULL CHECK (action IN (
+    'role_change', 'account_suspend', 'account_ban', 'account_unban',
+    'account_remove', 'account_rename', 'account_password_reset',
+    'progress_reset', 'score_adjust', 'classroom_transfer'
+  )),
+  reason TEXT NOT NULL,
+  details_json TEXT NOT NULL DEFAULT '{}',
+  created_at TEXT NOT NULL
+);
+CREATE INDEX idx_admin_audit_created ON admin_audit_log(created_at DESC);
+CREATE INDEX idx_admin_audit_actor ON admin_audit_log(actor_user_id, created_at DESC);
+CREATE INDEX idx_admin_audit_affected ON admin_audit_log(affected_user_id, created_at DESC);
+`;
+
+const SCHEMA_V9 = `
+CREATE TABLE classrooms (
+  id TEXT PRIMARY KEY,
+  teacher_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX idx_classrooms_teacher ON classrooms(teacher_id, created_at DESC);
+CREATE TABLE classroom_students (
+  classroom_id TEXT NOT NULL REFERENCES classrooms(id) ON DELETE CASCADE,
+  student_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  joined_at TEXT NOT NULL,
+  PRIMARY KEY (classroom_id, student_id)
+);
+CREATE INDEX idx_classroom_students_student ON classroom_students(student_id);
+`;
+
 export type AppDatabase = Database;
 
 export function openDatabase(path: string): AppDatabase {
@@ -319,5 +356,17 @@ export function migrate(db: AppDatabase): void {
     } finally {
       db.exec('PRAGMA foreign_keys = ON;');
     }
+  }
+  if (version < 8) {
+    db.transaction(() => {
+      db.exec(SCHEMA_V8);
+      db.exec('PRAGMA user_version = 8;');
+    })();
+  }
+  if (version < 9) {
+    db.transaction(() => {
+      db.exec(SCHEMA_V9);
+      db.exec('PRAGMA user_version = 9;');
+    })();
   }
 }

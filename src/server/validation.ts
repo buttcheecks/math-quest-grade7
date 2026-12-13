@@ -33,6 +33,19 @@ export const ownerBootstrapSchema = z.object({
   password: passwordSchema,
 });
 
+export const adminRoleChangeSchema = z.object({
+  role: z.enum(['student', 'teacher']),
+  reason: z.string().trim().min(3, 'اكتب سببًا واضحًا (3 أحرف على الأقل).').max(500, 'السبب طويل جدًا.'),
+});
+
+export const createClassroomSchema = z.object({
+  name: z.string().trim().min(2, 'اسم الصف يجب أن يكون حرفين على الأقل.').max(80, 'اسم الصف طويل جدًا.'),
+});
+
+export const addClassroomStudentSchema = z.object({
+  username: usernameSchema,
+});
+
 export const loginSchema = z.object({
   username: z.string().trim().min(1, 'أدخل اسم المستخدم.').max(USERNAME_MAX + 10),
   password: z.string().min(1, 'أدخل كلمة المرور.').max(PASSWORD_MAX),

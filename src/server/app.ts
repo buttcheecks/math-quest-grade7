@@ -11,6 +11,7 @@ import { handleGameRoutes } from './routes/game';
 import { handleMatchRoutes } from './routes/matches';
 import { handleProfileRoutes } from './routes/profile';
 import { handleSocialRoutes } from './routes/social';
+import { handleTeacherRoutes } from './routes/teacher';
 
 const SECURITY_HEADERS: Record<string, string> = {
   'X-Content-Type-Options': 'nosniff',
@@ -96,8 +97,11 @@ async function route(req: Request, ctx: AppContext, server: AppServer, hub: Matc
     return jsonResponse({ ok: true, service: 'math-quest', version: 1 });
   }
 
-  const adminResponse = handleAdminRoutes(req, url, ctx, server);
+  const adminResponse = await handleAdminRoutes(req, url, ctx, server);
   if (adminResponse) return adminResponse;
+
+  const teacherResponse = await handleTeacherRoutes(req, url, ctx, server);
+  if (teacherResponse) return teacherResponse;
 
   const gameResponse = await handleGameRoutes(req, url, ctx, server);
   if (gameResponse) return gameResponse;

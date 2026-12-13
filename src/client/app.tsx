@@ -5,6 +5,7 @@ import { AuthLayout } from './components/AuthLayout';
 import { Logo, Spinner } from './components/ui';
 import { navigate, useLocation } from './router';
 import { ArenaScreen } from './screens/Arena';
+import { AdminScreen } from './screens/Admin';
 import { FriendsScreen } from './screens/Friends';
 import { HubScreen } from './screens/Hub';
 import { LeaderboardScreen } from './screens/Leaderboard';
@@ -16,6 +17,7 @@ import { ProfileScreen } from './screens/Profile';
 import { RecoverScreen } from './screens/Recover';
 import { RegisterScreen } from './screens/Register';
 import { SettingsScreen } from './screens/Settings';
+import { TeacherScreen } from './screens/Teacher';
 import { WorldsScreen } from './screens/Worlds';
 import { useLanguage } from './i18n';
 
@@ -43,7 +45,7 @@ function Splash({ message = 'جارٍ فتح البوابة…' }: { message?: s
 }
 
 export function App() {
-  const { status, settings, language } = useAuth();
+  const { status, settings, language, user } = useAuth();
   const location = useLocation();
   const path = location.split('?')[0] ?? '/';
 
@@ -116,6 +118,8 @@ export function App() {
   else if (playMatch) screen = <PlayScreen levelId={playMatch[1] ?? ''} />;
   else if (path === '/profile') screen = <ProfileScreen />;
   else if (path === '/settings') screen = <SettingsScreen />;
+  else if (path === '/admin' && user?.role === 'owner') screen = <AdminScreen />;
+  else if (path === '/teacher' && user?.role === 'teacher') screen = <TeacherScreen />;
 
   return <AppShell>{screen}</AppShell>;
 }

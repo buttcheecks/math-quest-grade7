@@ -36,6 +36,12 @@ export function AppShell({ children }: { children: ReactNode }) {
     text('ملفي', 'Profile'),
     text('الإعدادات', 'Settings'),
   ];
+  const navItems = NAV.map((item, index) => ({ ...item, label: navLabels[index] ?? item.label }));
+  if (user.role === 'owner') {
+    navItems.push({ to: '/admin', label: text('الإدارة', 'Owner'), icon: 'shield' });
+  } else if (user.role === 'teacher') {
+    navItems.push({ to: '/teacher', label: text('صفوفي', 'My classes'), icon: 'users' });
+  }
 
   return (
     <div className={`app ${isPlaying ? 'app-playing' : ''}`}>
@@ -51,7 +57,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </Link>
 
         <nav className="app-nav" aria-label={text('التنقل الرئيسي', 'Main navigation')}>
-          {NAV.map((item, index) => (
+          {navItems.map((item) => (
             <Link
               key={item.to}
               to={item.to}
@@ -59,7 +65,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               aria-current={isActive(path, item.to) ? 'page' : undefined}
             >
               <Icon name={item.icon} size={17} />
-              <span>{navLabels[index]}</span>
+              <span>{item.label}</span>
             </Link>
           ))}
         </nav>
@@ -91,16 +97,17 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      <nav className="mobile-nav" aria-label={text('التنقل على الجوال', 'Mobile navigation')}>
-        {NAV.map((item, index) => (
+      <nav className={`mobile-nav ${user.role === 'owner' ? 'mobile-nav-owner-layout' : user.role === 'teacher' ? 'mobile-nav-teacher-layout' : ''}`} aria-label={text('التنقل على الجوال', 'Mobile navigation')}>
+        {navItems.map((item) => (
           <Link
             key={item.to}
             to={item.to}
-            className={`mobile-nav-link ${isActive(path, item.to) ? 'is-active' : ''}`}
+            className={`mobile-nav-link ${item.to === '/admin' ? 'mobile-nav-owner' : ''} ${isActive(path, item.to) ? 'is-active' : ''}`}
             aria-current={isActive(path, item.to) ? 'page' : undefined}
+            aria-label={item.to === '/admin' ? text('إدارة الحسابات', 'Owner account management') : item.label}
           >
             <Icon name={item.icon} size={20} />
-            <span>{navLabels[index]}</span>
+            <span>{item.label}</span>
           </Link>
         ))}
       </nav>

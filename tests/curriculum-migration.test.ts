@@ -38,6 +38,10 @@ describe('curriculum progress reset migration', () => {
       `INSERT INTO point_events (id, user_id, amount, reason, created_at)
        VALUES ('event-old', ?, 120, 'level_complete', '2026-12-07T00:00:00.000Z')`,
     ).run(user.id);
+    oldDb.exec('DROP TABLE classroom_students;');
+    oldDb.exec('DROP TABLE classrooms;');
+    oldDb.exec('DROP TABLE admin_audit_log;');
+    oldDb.exec('DROP INDEX idx_users_single_owner;');
     oldDb.exec('PRAGMA user_version = 5;');
     oldDb.close();
 
@@ -63,7 +67,7 @@ describe('curriculum progress reset migration', () => {
     expect(upgraded.query('SELECT COUNT(*) AS count FROM game_attempts').get()).toEqual({ count: 0 });
     expect(upgraded.query('SELECT COUNT(*) AS count FROM matches').get()).toEqual({ count: 0 });
     expect(upgraded.query('SELECT COUNT(*) AS count FROM point_events').get()).toEqual({ count: 0 });
-    expect(upgraded.query('PRAGMA user_version').get()).toEqual({ user_version: 7 });
+    expect(upgraded.query('PRAGMA user_version').get()).toEqual({ user_version: 9 });
     upgraded.close();
   });
 
@@ -75,6 +79,10 @@ describe('curriculum progress reset migration', () => {
       `INSERT INTO level_progress (user_id, level_id, stars, attempts, updated_at)
        VALUES (?, 'w1-l1', 2, 3, '2026-12-09T00:00:00.000Z')`,
     ).run(user.id);
+    db.exec('DROP TABLE classroom_students;');
+    db.exec('DROP TABLE classrooms;');
+    db.exec('DROP TABLE admin_audit_log;');
+    db.exec('DROP INDEX idx_users_single_owner;');
     db.exec('PRAGMA user_version = 6;');
 
     migrate(db);
@@ -89,6 +97,15 @@ describe('curriculum progress reset migration', () => {
         role: 'student',
       });
     expect(db.query('SELECT stars FROM level_progress WHERE user_id = ?').get(user.id)).toEqual({ stars: 2 });
+    expect(db.query('PRAGMA foreign_key_check').all()).toEqual([]);
+    db.exec('DROP TABLE classroom_students;');
+    db.exec('DROP TABLE classrooms;');
+    db.exec('DROP TABLE admin_audit_log;');
+    db.exec('DROP INDEX idx_users_single_owner;');
+    db.exec('PRAGMA user_version = 6;');
+    migrate(db);
+    expect(db.query('PRAGMA user_version').get()).toEqual({ user_version: 9 });
+    expect(db.query('SELECT points, xp FROM users WHERE id = ?').get(user.id)).toEqual({ points: 123, xp: 140 });
     expect(db.query('PRAGMA foreign_key_check').all()).toEqual([]);
     db.query("UPDATE users SET role = 'owner' WHERE id = ?").run(user.id);
     expect(() => db.query("UPDATE users SET role = 'invalid' WHERE id = ?").run(user.id)).toThrow();

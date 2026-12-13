@@ -79,6 +79,7 @@ describe('role security and protected owner setup', () => {
       body: { username: 'StudentOne', password: 'student1234' },
     });
     const studentCookie = cookie(student);
+    const studentId = ((await student.json()) as { user: { id: string } }).user.id;
 
     const wrongSecret = await fixture.request('/api/auth/owner-bootstrap', {
       method: 'POST',
@@ -112,6 +113,37 @@ describe('role security and protected owner setup', () => {
     const ownerSummary = await fixture.request('/api/admin/summary', { cookie: ownerCookie });
     expect(ownerSummary.status).toBe(200);
     expect(await ownerSummary.json()).toEqual({ accounts: 2, students: 1, teachers: 0, owners: 1 });
+    const accountList = await fixture.request('/api/admin/accounts?search=Student&role=student', { cookie: ownerCookie });
+    expect(accountList.status).toBe(200);
+    const listed = (await accountList.json()) as { accounts: Array<Record<string, unknown>> };
+    expect(listed.accounts).toHaveLength(1);
+    expect(listed.accounts[0]).toMatchObject({ username: 'StudentOne', role: 'student' });
+    expect(listed.accounts[0]).not.toHaveProperty('password_hash');
+
+    const promote = await fixture.request(`/api/admin/accounts/${studentId}/role`, {
+      method: 'PATCH',
+      cookie: ownerCookie,
+      body: { role: 'teacher', reason: 'Approved educator' },
+    });
+    expect(promote.status).toBe(200);
+    expect(fixture.server.db.query('SELECT role FROM users WHERE username = ?').get('StudentOne')).toEqual({ role: 'teacher' });
+    const demote = await fixture.request(`/api/admin/accounts/${studentId}/role`, {
+      method: 'PATCH',
+      cookie: ownerCookie,
+      body: { role: 'student', reason: 'Teacher access ended' },
+    });
+    expect(demote.status).toBe(200);
+    expect(fixture.server.db.query("SELECT action, reason FROM admin_audit_log ORDER BY rowid").all()).toEqual([
+      { action: 'role_change', reason: 'Approved educator' },
+      { action: 'role_change', reason: 'Teacher access ended' },
+    ]);
+    const ownerId = fixture.server.db.query("SELECT id FROM users WHERE role = 'owner'").get() as { id: string };
+    const protectOwner = await fixture.request(`/api/admin/accounts/${ownerId.id}/role`, {
+      method: 'PATCH',
+      cookie: ownerCookie,
+      body: { role: 'student', reason: 'Should be rejected' },
+    });
+    expect(protectOwner.status).toBe(403);
 
     const teacher = await fixture.request('/api/auth/register', {
       method: 'POST',
@@ -123,8 +155,30 @@ describe('role security and protected owner setup', () => {
       method: 'POST',
       body: { username: 'TeacherOne', password: 'teacher1234' },
     });
+    const teacherCookie = cookie(teacherLogin);
+    const createClass = await fixture.request('/api/teacher/classrooms', {
+      method: 'POST',
+      cookie: teacherCookie,
+      body: { name: 'Grade 7 - A' },
+    });
+    expect(createClass.status).toBe(201);
+    const classroomId = ((await createClass.json()) as { id: string }).id;
+    const addStudent = await fixture.request(`/api/teacher/classrooms/${classroomId}/students`, {
+      method: 'POST',
+      cookie: teacherCookie,
+      body: { username: 'StudentOne' },
+    });
+    expect(addStudent.status).toBe(201);
+    const roster = await fixture.request(`/api/teacher/classrooms/${classroomId}/students`, { cookie: teacherCookie });
+    expect(roster.status).toBe(200);
+    expect(((await roster.json()) as { students: Array<{ username: string }> }).students)
+      .toEqual([expect.objectContaining({ username: 'StudentOne', levelsPlayed: 0, starsEarned: 0 })]);
+    expect((await fixture.request('/api/teacher/classrooms', { cookie: studentCookie })).status).toBe(403);
+    const otherTeacher = await fixture.request('/api/teacher/classrooms/not-owned/students', { cookie: teacherCookie });
+    expect(otherTeacher.status).toBe(404);
     const unauthorizedTeacher = await fixture.request('/api/admin/summary', { cookie: cookie(teacherLogin) });
     expect(unauthorizedTeacher.status).toBe(403);
+    expect((await fixture.request('/api/admin/accounts', { cookie: cookie(teacherLogin) })).status).toBe(403);
     const anonymous = await fixture.request('/api/admin/summary');
     expect(anonymous.status).toBe(401);
   });
