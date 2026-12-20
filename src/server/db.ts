@@ -295,12 +295,15 @@ export function openDatabase(path: string): AppDatabase {
   db.exec('PRAGMA foreign_keys = ON;');
   db.exec('PRAGMA busy_timeout = 5000;');
   migrate(db);
+  cleanupAfterRestart(db);
+  return db;
+}
 
+export function cleanupAfterRestart(db: AppDatabase): void {
   const now = new Date().toISOString();
   db.query('DELETE FROM sessions WHERE expires_at < ?').run(now);
   // Live matches are held in memory; a restart cannot resume them.
   db.query("UPDATE matches SET status = 'abandoned', completed_at = ? WHERE status = 'active'").run(now);
-  return db;
 }
 
 export function migrate(db: AppDatabase): void {

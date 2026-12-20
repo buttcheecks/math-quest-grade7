@@ -3,6 +3,7 @@ import { config } from './config';
 import type { AppContext, AppServer, WsData } from './context';
 import { getAuth } from './auth';
 import { openDatabase } from './db';
+import type { Persistence } from './cloud';
 import { apiError, checkOrigin, errorFromUnknown, jsonResponse } from './http';
 import { MatchHub } from './match/hub';
 import { handleAuthRoutes } from './routes/auth';
@@ -147,6 +148,7 @@ function upgradeWebSocket(req: Request, ctx: AppContext, server: AppServer): Res
 }
 
 export interface StartServerOptions {
+  cloud?: Persistence & { db: ReturnType<typeof openDatabase> };
   dbPath?: string;
   publicDir?: string;
   port?: number;
@@ -164,35 +166,45 @@ export interface RunningServer {
 
 export function startServer(options: StartServerOptions = {}): RunningServer {
   const dbPath = options.dbPath ?? config.dbPath;
-  const db = openDatabase(dbPath);
+  const cloud = options.cloud;
+  const db = cloud?.db ?? openDatabase(dbPath);
   const ctx: AppContext = {
     db,
     publicDir: options.publicDir ?? config.publicDir,
     sessionTtlDays: options.sessionTtlDays ?? config.sessionTtlDays,
     ownerBootstrapSecret: options.ownerBootstrapSecret ?? process.env.MATHQUEST_OWNER_BOOTSTRAP_SECRET,
   };
-  const hub = new MatchHub({ db });
+  const hub = new MatchHub({ db }, cloud?.flush);
+  const unavailable = () => secure(apiError(503, 'STORAGE_UNAVAILABLE', 'التخزين غير متاح مؤقتًا.'));
 
   const server: AppServer = Bun.serve<WsData>({
     port: options.port ?? config.port,
     hostname: options.hostname ?? config.host,
     async fetch(req, srv) {
+      if (cloud?.failed()) return unavailable();
+      const path = new URL(req.url).pathname;
+      let response: Response;
       try {
-        if (new URL(req.url).pathname === '/ws') {
+        if (path === '/ws') {
           const failure = upgradeWebSocket(req, ctx, srv);
           if (failure) return secure(failure);
           return undefined;
         }
-        return secure(await route(req, ctx, srv, hub));
+        response = await route(req, ctx, srv, hub);
       } catch (error) {
-        return secure(errorFromUnknown(error));
+        response = errorFromUnknown(error);
       }
+      if (cloud && path.startsWith('/api/') && path !== '/api/health') {
+        try { await cloud.flush(); } catch { return unavailable(); }
+      }
+      return secure(response);
     },
     websocket: {
       open(ws) {
         hub.connect(ws);
       },
       message(ws, message) {
+        if (cloud?.failed()) return ws.close(1011);
         hub.handleMessage(ws, message);
       },
       close(ws) {
@@ -212,7 +224,7 @@ export function startServer(options: StartServerOptions = {}): RunningServer {
     stop: () => {
       hub.close();
       server.stop(true);
-      db.close();
+      if (!cloud) db.close();
     },
   };
 }

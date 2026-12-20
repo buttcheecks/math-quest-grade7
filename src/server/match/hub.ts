@@ -105,7 +105,7 @@ export class MatchHub {
   private readonly activeByUser = new Map<string, string>();
   private closing = false;
 
-  constructor(options: MatchHubOptions) {
+  constructor(options: MatchHubOptions, private readonly flush?: () => Promise<void>) {
     this.db = options.db;
     this.questionMs = options.questionMs ?? MATCH_QUESTION_SECONDS * 1000;
     this.durationMs = options.durationMs ?? this.questionMs * MATCH_QUESTION_COUNT;
@@ -677,6 +677,8 @@ export class MatchHub {
     this.matches.delete(match.id);
 
     if (!finalized) return;
+    // Timer-driven finishes may have no connected recipients.
+    void this.flush?.().catch(() => {});
 
     for (const player of players) {
       const updated = findUserById(this.db, player.userId);
@@ -795,7 +797,10 @@ export class MatchHub {
   private send(socket: ServerWebSocket<WsData> | undefined, message: ServerMessage): void {
     if (!socket) return;
     try {
-      socket.send(JSON.stringify(message));
+      const data = JSON.stringify(message);
+      if (this.flush) {
+        void this.flush().then(() => socket.send(data)).catch(() => socket.close(1011));
+      } else socket.send(data);
     } catch {
       // Socket closed between the lookup and the send; disconnect handling will clean up.
     }

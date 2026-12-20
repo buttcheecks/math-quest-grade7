@@ -2,7 +2,14 @@ import { networkInterfaces } from 'node:os';
 import { config } from './config';
 import { startServer } from './app';
 
-const running = startServer();
+import { cloudDatabase, supabase } from './cloud';
+const storage = process.env.MATHQUEST_STORAGE ?? 'local';
+if (!['local', 'supabase'].includes(storage)) throw Error('Unknown storage mode');
+const sql = storage === 'supabase' ? supabase() : undefined;
+const cloud = sql ? await cloudDatabase(sql).catch(() => {
+  throw Error('Cannot restore Math Quest from Supabase. Check database configuration.');
+}) : undefined;
+const running = startServer({cloud});
 const port = running.server.port;
 
 console.log('');
@@ -16,16 +23,21 @@ for (const addresses of Object.values(networkInterfaces())) {
     }
   }
 }
-console.log(`  قاعدة البيانات: ${config.dbPath}`);
+console.log(`  قاعدة البيانات: ${cloud ? 'Supabase' : config.dbPath}`);
 console.log('  اضغط Ctrl+C للإيقاف.');
 console.log('');
 
 let closing = false;
-function shutdown(signal: string): void {
+async function shutdown(signal: string) {
   if (closing) return;
   closing = true;
   console.log(`\n  تم استلام ${signal}. جارٍ إغلاق ماث كويست…`);
   running.stop();
+  if (cloud) {
+    await cloud.flush();
+    cloud.db.close();
+    await sql?.close();
+  }
   process.exit(0);
 }
 
